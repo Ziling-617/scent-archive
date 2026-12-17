@@ -494,6 +494,75 @@
     let totalCatalogCount = 0;
     let myCabinet = [];
     let currentCategory = "全部";
+    // 大分類 → 進階細分類（關鍵字同時比對中英文前中後調）
+    const SUB_CATEGORIES = {
+      "皂香麝香": [
+        { label: "白麝香", kw: "musk" },
+        { label: "醛香皂感", kw: "aldehyde" },
+        { label: "粉香鳶尾", kw: "iris" },
+        { label: "黃葵籽", kw: "ambrette" }
+      ],
+      "木質雪松": [
+        { label: "雪松", kw: "cedar" },
+        { label: "檀香", kw: "sandalwood" },
+        { label: "沉香", kw: "oud" },
+        { label: "香根草", kw: "vetiver" },
+        { label: "廣藿香", kw: "patchouli" },
+        { label: "琥珀", kw: "amber" },
+        { label: "香草", kw: "vanilla" },
+        { label: "皮革菸草", kw: "leather" }
+      ],
+      "花香玫瑰": [
+        { label: "玫瑰", kw: "rose" },
+        { label: "茉莉", kw: "jasmine" },
+        { label: "橙花", kw: "orange blossom" },
+        { label: "晚香玉", kw: "tuberose" },
+        { label: "薰衣草", kw: "lavender" },
+        { label: "牡丹", kw: "peony" }
+      ],
+      "清新果香": [
+        { label: "柑橘佛手柑", kw: "bergamot" },
+        { label: "檸檬柚子", kw: "lemon" },
+        { label: "梨子蘋果", kw: "pear" },
+        { label: "無花果", kw: "fig" },
+        { label: "茶香綠意", kw: "tea" },
+        { label: "海洋海鹽", kw: "sea" }
+      ]
+    };
+
+    let currentSubKw = "";
+    const subFilterBar = document.getElementById("subFilterBar");
+
+    function renderSubFilters(category) {
+      const list = SUB_CATEGORIES[category];
+      currentSubKw = "";
+      if (!list) {
+        subFilterBar.classList.remove("open");
+        subFilterBar.innerHTML = "";
+        return;
+      }
+      subFilterBar.classList.add("open");
+      subFilterBar.innerHTML = "";
+      list.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sub-filter-btn";
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          const already = btn.classList.contains("active");
+          subFilterBar.querySelectorAll(".sub-filter-btn").forEach(b => b.classList.remove("active"));
+          if (already) {
+            currentSubKw = "";
+          } else {
+            btn.classList.add("active");
+            currentSubKw = item.kw;
+          }
+          currentPage = 1;
+          renderCards();
+        });
+        subFilterBar.appendChild(btn);
+      });
+    }
     let currentMood = "全部";
     let searchQuery = "";
     let mainBrandLetter = "";
