@@ -312,11 +312,6 @@
     <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
 
-  <!-- 品牌 A-Z 篩選列 -->
-  <div class="alpha-bar-main">
-    <div class="alpha-bar" id="mainAlphaBar"></div>
-  </div>
-
   <main class="grid" id="perfumeGrid"></main>
 
   <div class="pagination" id="paginationBar" style="display: none;">
@@ -506,24 +501,6 @@
     const editRating = document.getElementById("editRating");
     const editReview = document.getElementById("editReview");
 
-    // 產生 A-Z 字母列
-    function buildAlphaBar(containerEl, onSelect) {
-      const letters = ["全部", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
-      containerEl.innerHTML = "";
-      letters.forEach(ch => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "alpha-btn" + (ch === "全部" ? " active" : "");
-        btn.textContent = ch;
-        btn.addEventListener("click", () => {
-          containerEl.querySelectorAll(".alpha-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          onSelect(ch === "全部" ? "" : ch);
-        });
-        containerEl.appendChild(btn);
-      });
-    }
-
     buildAlphaBar(document.getElementById("mainAlphaBar"), (letter) => {
       mainBrandLetter = letter;
       currentPage = 1;
@@ -543,15 +520,12 @@
         document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
         tab.classList.add("active");
 
-        const alphaBarMain = document.querySelector(".alpha-bar-main");
         if (currentView === "explore") {
           exploreHero.style.display = "block";
           cabinetTools.style.display = "none";
-          alphaBarMain.style.display = "block";
         } else {
           exploreHero.style.display = "none";
           cabinetTools.style.display = "block";
-          alphaBarMain.style.display = "none";
         }
         currentPage = 1;
         renderCards();
