@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SCENT ARCHIVE｜專屬香水圖鑑與今日香氛抽籤</title>
+  <!-- 引入 Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f6f2eb;
@@ -17,11 +19,7 @@
       --shadow: 0 10px 28px rgba(61, 53, 46, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
@@ -39,12 +37,42 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .brand {
       font-size: 1.35rem;
       letter-spacing: 0.12em;
       font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-badge {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+      background: var(--oat);
     }
 
     .btn-add {
@@ -152,16 +180,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .draw-result h3 {
-      font-size: 1.25rem;
-      margin-bottom: 4px;
-    }
-
-    .draw-result .brand-sub {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin-bottom: 8px;
-    }
+    .draw-result h3 { font-size: 1.25rem; margin-bottom: 4px; }
+    .draw-result .brand-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 8px; }
 
     /* 篩選與統計列 */
     .toolbar {
@@ -175,12 +195,7 @@
       gap: 12px;
     }
 
-    .filter-section {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .filter-section { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .filter-btn {
       background: transparent;
@@ -199,10 +214,7 @@
       border-color: var(--wood);
     }
 
-    .count-badge {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+    .count-badge { font-size: 0.88rem; color: var(--muted); }
 
     /* 香水卡片網格與 3D 翻牌 */
     .grid {
@@ -229,9 +241,7 @@
       transform-style: preserve-3d;
     }
 
-    .flip-card.flipped .flip-card-inner {
-      transform: rotateY(180deg);
-    }
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
 
     .flip-card-front, .flip-card-back {
       position: absolute;
@@ -264,28 +274,11 @@
       margin-bottom: 12px;
     }
 
-    .perfume-brand {
-      font-size: 0.82rem;
-      color: var(--muted);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
+    .perfume-brand { font-size: 0.82rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .perfume-name { font-size: 1.25rem; margin: 4px 0 8px; }
+    .rating { color: #c59b6d; font-size: 0.95rem; }
 
-    .perfume-name {
-      font-size: 1.25rem;
-      margin: 4px 0 8px;
-    }
-
-    .rating {
-      color: #c59b6d;
-      font-size: 0.95rem;
-    }
-
-    .card-footer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .card-footer-row { display: flex; justify-content: space-between; align-items: center; }
 
     .btn-remove {
       background: transparent;
@@ -294,31 +287,12 @@
       font-size: 0.8rem;
       cursor: pointer;
     }
+    .btn-remove:hover { color: #b34f4f; text-decoration: underline; }
+    .flip-hint { font-size: 0.78rem; color: var(--muted); }
 
-    .btn-remove:hover {
-      color: #b34f4f;
-      text-decoration: underline;
-    }
-
-    .flip-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .pyramid p {
-      margin-bottom: 5px;
-    }
-
-    .pyramid strong {
-      color: var(--wood-dark);
-    }
-
-    .review {
-      font-style: italic;
-      color: var(--text);
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
+    .pyramid p { margin-bottom: 5px; }
+    .pyramid strong { color: var(--wood-dark); }
+    .review { font-style: italic; color: var(--text); border-top: 1px solid var(--border); padding-top: 10px; }
 
     /* 彈窗 Modal */
     .modal-backdrop {
@@ -332,9 +306,7 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       background: var(--card-bg);
@@ -347,16 +319,8 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
     }
 
-    .modal h2 {
-      margin-bottom: 6px;
-      font-size: 1.25rem;
-    }
-
-    .modal-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
+    .modal h2 { margin-bottom: 6px; font-size: 1.25rem; }
+    .modal-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
 
     .mode-switch {
       display: flex;
@@ -385,17 +349,8 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.06);
     }
 
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.84rem;
-      margin-bottom: 4px;
-      color: var(--muted);
-    }
-
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.84rem; margin-bottom: 4px; color: var(--muted); }
     .form-group input, .form-group select, .form-group textarea {
       width: 100%;
       padding: 10px 12px;
@@ -417,13 +372,7 @@
       color: var(--text);
     }
 
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .btn-cancel {
       background: transparent;
       border: 1px solid var(--border);
@@ -432,19 +381,30 @@
       cursor: pointer;
       color: var(--muted);
     }
+
+    .auth-msg {
+      font-size: 0.85rem;
+      margin-top: 10px;
+      color: var(--wood-dark);
+      min-height: 20px;
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="brand">SCENT ARCHIVE</div>
-    <button class="btn-add" id="openModalBtn">+ 加入香水到我的櫃子</button>
+    <div class="header-actions">
+      <span class="user-badge" id="userBadge">未登入（目前瀏覽公開總表）</span>
+      <button class="btn-outline" id="authBtn">登入 / 註冊</button>
+      <button class="btn-add" id="openModalBtn">+ 加入香水</button>
+    </div>
   </header>
 
   <section class="hero">
     <div class="hero-card">
       <h1>今日香氛抽籤</h1>
-      <p>從你的香水櫃裡，依今天的心情或場合替你挑選一瓶。</p>
+      <p id="heroSub">依今天的心情或場合，替你挑選一瓶最適合的香氣。</p>
       <div class="mood-tags" id="moodTags">
         <button class="mood-btn active" data-mood="全部">隨便都好</button>
         <button class="mood-btn" data-mood="日常乾淨">日常乾淨</button>
@@ -465,23 +425,49 @@
       <button class="filter-btn" data-category="花香玫瑰">花香玫瑰</button>
       <button class="filter-btn" data-category="清新果香">清新果香</button>
     </div>
-    <div class="count-badge" id="cabinetCount"></div>
+    <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
 
   <main class="grid" id="perfumeGrid"></main>
+
+  <!-- 登入 / 註冊 Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal" style="max-width: 400px;">
+      <h2>會員登入 / 註冊</h2>
+      <p class="modal-sub">登入後就能擁有專屬的雲端香水櫃，跨裝置都會同步！</p>
+      <form id="authForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="authEmail" required placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label>密碼（至少 6 碼）</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" />
+        </div>
+        <div class="auth-msg" id="authMsg"></div>
+        <div class="modal-actions" style="justify-content: space-between;">
+          <button type="button" class="btn-cancel" id="closeAuthBtn">取消</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-outline" id="signUpBtn">註冊新帳號</button>
+            <button type="submit" class="btn-add">登入</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- 新增 / 選擇香水 Modal -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <h2>管理我的香水櫃</h2>
-      <p class="modal-sub">直接從品牌資料庫挑選，找不到也可以手動新增到總表喔！</p>
+      <p class="modal-sub">直接從雲端總表挑選，找不到也可以手動新增給大家用！</p>
 
       <div class="mode-switch">
-        <button type="button" class="mode-tab active" id="tabCatalog">從資料庫挑選</button>
+        <button type="button" class="mode-tab active" id="tabCatalog">從總表挑選</button>
         <button type="button" class="mode-tab" id="tabManual">找不到？手動新增</button>
       </div>
 
-      <!-- 模式一：從總表挑選（品牌 → 香水 連動） -->
+      <!-- 模式一：從總表挑選 -->
       <form id="catalogForm">
         <div class="form-group">
           <label>1. 選擇品牌</label>
@@ -507,7 +493,7 @@
         </div>
       </form>
 
-      <!-- 模式二：找不到時手動新增（會同時存進總表 + 我的櫃子） -->
+      <!-- 模式二：手動新增至雲端總表 + 自己的櫃子 -->
       <form id="manualForm" style="display: none;">
         <div class="form-group">
           <label>品牌名稱</label>
@@ -548,93 +534,117 @@
 
   <script>
     // ==============================
-    // 1. 公開香水總表 (Catalog) — 模擬資料庫
-    // 未來接上 Supabase 時，這裡會換成從雲端撈資料
+    // 1. 連線到你的 Supabase 雲端資料庫
     // ==============================
-    const defaultCatalog = [
-      // Diptyque
-      { id: "dip-1", brand: "Diptyque", name: "Orphéon 爵夢", category: "木質雪松", moods: ["需要專注", "下雨天"], top: "杜松子", middle: "茉莉", base: "雪松、零陵香豆", lasting: "6-8 小時", season: "秋冬 / 涼爽" },
-      { id: "dip-2", brand: "Diptyque", name: "Fleur de Peau 肌膚之華", category: "皂香麝香", moods: ["日常乾淨", "約會溫柔"], top: "粉紅胡椒、佛手柑", middle: "鳶尾花、玫瑰", base: "麝香、龍涎香", lasting: "6-7 小時", season: "四季皆宜" },
-      { id: "dip-3", brand: "Diptyque", name: "Eau Rose 玫瑰之水", category: "花香玫瑰", moods: ["日常乾淨", "約會溫柔"], top: "佛手柑、荔枝、黑醋栗", middle: "大馬士革玫瑰、天竺葵", base: "雪松、麝香、蜂蜜", lasting: "4-5 小時", season: "春夏" },
-      { id: "dip-4", brand: "Diptyque", name: "Tam Dao 譚道", category: "木質雪松", moods: ["需要專注", "下雨天"], top: "玫瑰、桃金孃、柏樹", middle: "檀香、雪松", base: "琥珀、白麝香、花梨木", lasting: "6 小時", season: "秋冬" },
-      { id: "dip-5", brand: "Diptyque", name: "Do Son 杜桑", category: "花香玫瑰", moods: ["約會溫柔"], top: "橙花、玫瑰、鳶尾花", middle: "晚香玉、粉紅胡椒", base: "安息香、麝香", lasting: "6-7 小時", season: "春夏 / 夜晚" },
+    const SUPABASE_URL = "https://uzfqicjwihxivsussbbn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_vKXQNwFTZmnQ9ABLBE9nvw_tzWWa2ws";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      // Byredo
-      { id: "byr-1", brand: "Byredo", name: "Rose of No Man's Land 無人之境", category: "花香玫瑰", moods: ["約會溫柔", "下雨天"], top: "粉紅胡椒、土耳其玫瑰", middle: "覆盆子花、玫瑰", base: "紙莎草、白琥珀", lasting: "5-6 小時", season: "四季皆宜" },
-      { id: "byr-2", brand: "Byredo", name: "Blanche 返璞歸真", category: "皂香麝香", moods: ["日常乾淨"], top: "白玫瑰、粉紅胡椒、醛", middle: "紫羅蘭、橙花、牡丹", base: "木質調、檀香、麝香", lasting: "4-6 小時", season: "春夏 / 日常" },
-      { id: "byr-3", brand: "Byredo", name: "Super Cedar 北國之春", category: "木質雪松", moods: ["需要專注", "下雨天"], top: "玫瑰花瓣", middle: "維吉尼亞雪松", base: "海地香根草、絲絨麝香", lasting: "5-6 小時", season: "秋冬 / 日常" },
-      { id: "byr-4", brand: "Byredo", name: "Mojave Ghost 莫哈維之影", category: "清新果香", moods: ["日常乾淨", "約會溫柔"], top: "黃葵籽、人心果", middle: "紫羅蘭、檀香、木蘭", base: "龍涎香、雪松", lasting: "5-6 小時", season: "四季皆宜" },
-
-      // Chloé
-      { id: "chl-1", brand: "Chloé", name: "Atelier des Fleurs Cedrus 北國雪松", category: "木質雪松", moods: ["日常乾淨", "需要專注", "下雨天"], top: "小荳蔻", middle: "木質香調", base: "雪松、岩蘭草、檀香", lasting: "5-6 小時", season: "春秋 / 日常" },
-      { id: "chl-2", brand: "Chloé", name: "同名淡香精", category: "花香玫瑰", moods: ["日常乾淨", "約會溫柔"], top: "牡丹、荔枝、小蒼蘭", middle: "玫瑰、鈴蘭、木蘭", base: "雪松、琥珀", lasting: "5-6 小時", season: "四季皆宜" },
-
-      // Jo Malone London
-      { id: "jom-1", brand: "Jo Malone", name: "英國梨與小蒼蘭", category: "清新果香", moods: ["日常乾淨"], top: "威廉梨", middle: "小蒼蘭", base: "廣藿香、琥珀", lasting: "3-4 小時", season: "春夏" },
-      { id: "jom-2", brand: "Jo Malone", name: "鼠尾草與海鹽", category: "皂香麝香", moods: ["日常乾淨", "需要專注"], top: "秋葵籽", middle: "海鹽", base: "鼠尾草", lasting: "3-4 小時", season: "四季皆宜" },
-      { id: "jom-3", brand: "Jo Malone", name: "藍風鈴", category: "清新果香", moods: ["日常乾淨"], top: "藍風鈴、丁香", middle: "鈴蘭、茉莉、野薔薇", base: "白龍涎香、麝香", lasting: "3-4 小時", season: "春夏" },
-
-      // Le Labo
-      { id: "lel-1", brand: "Le Labo", name: "Santal 33 檀香", category: "木質雪松", moods: ["需要專注", "下雨天"], top: "紫羅蘭葉、鳶尾花", middle: "小荳蔻、紙莎草", base: "澳洲檀香、雪松、皮革", lasting: "8+ 小時", season: "秋冬" },
-      { id: "lel-2", brand: "Le Labo", name: "Another 13", category: "皂香麝香", moods: ["日常乾淨", "約會溫柔"], top: "梨、蘋果、柑橘", middle: "黃葵籽、茉莉", base: "龍涎香醚、麝香", lasting: "8+ 小時", season: "四季皆宜" },
-      { id: "lel-3", brand: "Le Labo", name: "Thé Noir 29 黑茶", category: "木質雪松", moods: ["下雨天", "約會溫柔"], top: "無花果、月桂葉", middle: "雪松、香根草", base: "黑茶葉、菸草、麝香", lasting: "7-8 小時", season: "秋冬" },
-
-      // YSL
-      { id: "ysl-1", brand: "YSL", name: "Mon Paris 慾望巴黎", category: "清新果香", moods: ["約會溫柔"], top: "草莓、覆盆子、梨", middle: "曼陀羅、牡丹、茉莉", base: "麝香、廣藿香", lasting: "6-8 小時", season: "約會 / 涼爽夜晚" },
-      { id: "ysl-2", brand: "YSL", name: "Libre 自由不羈", category: "花香玫瑰", moods: ["需要專注", "約會溫柔"], top: "薰衣草、柑橘", middle: "橙花、茉莉", base: "香草、龍涎香、雪松", lasting: "6-8 小時", season: "秋冬 / 夜晚" },
-
-      // Aesop
-      { id: "aes-1", brand: "Aesop", name: "Tacit 悟", category: "木質雪松", moods: ["日常乾淨", "需要專注"], top: "日本柚子、柑橘", middle: "羅勒", base: "香根草、丁香", lasting: "4-5 小時", season: "春夏 / 日常" },
-      { id: "aes-2", brand: "Aesop", name: "Hwyl 熾", category: "木質雪松", moods: ["下雨天", "需要專注"], top: "百里香、欖香脂", middle: "柏樹、麂皮", base: "乳香、香根草、橡木苔", lasting: "6-7 小時", season: "秋冬 / 雨天" },
-
-      // Maison Margiela
-      { id: "mm-1", brand: "Maison Margiela", name: "Lazy Sunday Morning 慵懶週末", category: "皂香麝香", moods: ["日常乾淨"], top: "醛、梨、鈴蘭", middle: "鳶尾花、玫瑰、橙花", base: "白麝香、廣藿香", lasting: "4-6 小時", season: "四季皆宜" },
-      { id: "mm-2", brand: "Maison Margiela", name: "When the Rain Stops 雨後初晴", category: "木質雪松", moods: ["下雨天", "日常乾淨"], top: "香檸檬、粉紅胡椒", middle: "水生調、玫瑰、茉莉", base: "松針、廣藿香、苔蘚", lasting: "5-6 小時", season: "春夏 / 雨天" }
-    ];
-
-    // 預設我的香水櫃
-    const defaultCabinet = [
-      { id: "dip-1", rating: 5, review: "溫潤又有質感的木質粉感，像走進安靜的木質調咖啡館。" },
-      { id: "dip-2", rating: 4.5, review: "非常乾淨貼膚的偽體香，剛洗完澡的安心感。" },
-      { id: "chl-1", rating: 4.5, review: "溫柔不張揚的乾淨木頭味，完全不會讓人有距離感。" },
-      { id: "byr-1", rating: 4.5, review: "清冷又帶點溫柔的玫瑰香，不會過甜，非常耐聞。" }
-    ];
-
-    let catalog = JSON.parse(localStorage.getItem("scentCatalog")) || defaultCatalog;
-    let cabinet = JSON.parse(localStorage.getItem("scentCabinet")) || defaultCabinet;
+    let currentUser = null;
+    let catalog = [];       // 雲端公開香水總表 (perfumes)
+    let myCabinet = [];     // 使用者個人收藏 (user_cabinet)
     let currentCategory = "全部";
     let currentMood = "全部";
 
     const grid = document.getElementById("perfumeGrid");
     const drawResult = document.getElementById("drawResult");
     const cabinetCount = document.getElementById("cabinetCount");
+    const userBadge = document.getElementById("userBadge");
+    const authBtn = document.getElementById("authBtn");
+    const heroSub = document.getElementById("heroSub");
 
-    function saveData() {
-      localStorage.setItem("scentCatalog", JSON.stringify(catalog));
-      localStorage.setItem("scentCabinet", JSON.stringify(cabinet));
+    // ==============================
+    // 2. 初始化：讀取登入狀態與雲端資料
+    // ==============================
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      updateAuthUI();
+      await loadCatalog();
+      await loadMyCabinet();
+      renderCards();
     }
 
-    function getMyFullPerfumes() {
-      return cabinet
-        .map(item => {
-          const info = catalog.find(c => c.id === item.id);
-          if (!info) return null;
-          return { ...info, rating: item.rating, review: item.review };
-        })
-        .filter(Boolean);
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      currentUser = session?.user || null;
+      updateAuthUI();
+      await loadMyCabinet();
+      renderCards();
+    });
+
+    function updateAuthUI() {
+      if (currentUser) {
+        userBadge.textContent = currentUser.email;
+        authBtn.textContent = "登出";
+        heroSub.textContent = "從你的雲端香水櫃裡，依今天的心情或場合替你挑選一瓶。";
+      } else {
+        userBadge.textContent = "未登入（目前瀏覽公開總表）";
+        authBtn.textContent = "登入 / 註冊";
+        heroSub.textContent = "目前從公開香水總表抽籤，登入即可管理專屬的個人香水櫃！";
+      }
     }
 
-    function renderCabinet() {
-      const allMine = getMyFullPerfumes();
-      cabinetCount.textContent = `目前收藏 ${allMine.length} 瓶（總表共 ${catalog.length} 瓶）`;
+    async function loadCatalog() {
+      const { data, error } = await sb
+        .from("perfumes")
+        .select("*")
+        .order("brand", { ascending: true });
+      if (error) {
+        console.error("讀取總表失敗:", error);
+        cabinetCount.textContent = "載入失敗，請確認 Supabase 資料表已建立";
+        return;
+      }
+      catalog = data || [];
+    }
 
-      const filtered = allMine.filter(p =>
+    async function loadMyCabinet() {
+      if (!currentUser) {
+        myCabinet = [];
+        return;
+      }
+      const { data, error } = await sb
+        .from("user_cabinet")
+        .select("id, perfume_id, rating, review, perfumes(*)")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+      if (error) {
+        console.error("讀取個人香水櫃失敗:", error);
+        return;
+      }
+      myCabinet = data || [];
+    }
+
+    function getDisplayList() {
+      if (currentUser) {
+        return myCabinet
+          .filter(item => item.perfumes)
+          .map(item => ({
+            ...item.perfumes,
+            cabinet_id: item.id,
+            rating: item.rating,
+            review: item.review
+          }));
+      }
+      return catalog.map(p => ({ ...p, rating: null, review: "" }));
+    }
+
+    function renderCards() {
+      const allList = getDisplayList();
+      if (currentUser) {
+        cabinetCount.textContent = `我的收藏 ${allList.length} 瓶（雲端總表共 ${catalog.length} 瓶）`;
+      } else {
+        cabinetCount.textContent = `公開總表共 ${catalog.length} 瓶（登入後可建立專屬香水櫃）`;
+      }
+
+      const filtered = allList.filter(p =>
         currentCategory === "全部" || p.category === currentCategory
       );
 
       grid.innerHTML = "";
       if (filtered.length === 0) {
-        grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">這個分類目前還沒有收藏香水，點右上角加入一瓶吧！</p>`;
+        grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">${
+          currentUser ? "你的香水櫃還空空的，點右上角「+ 加入香水」挑幾瓶吧！" : "這個分類目前沒有香水。"
+        }</p>`;
         return;
       }
 
@@ -648,39 +658,92 @@
                 <span class="note-tag">${p.category}</span>
                 <div class="perfume-brand">${p.brand}</div>
                 <div class="perfume-name">${p.name}</div>
-                <div class="rating">★ ${p.rating} / 5</div>
+                <div class="rating">${p.rating ? `★ ${p.rating} / 5` : "公開總表香款"}</div>
               </div>
               <div class="card-footer-row">
-                <button class="btn-remove" data-id="${p.id}">移出櫃子</button>
+                ${currentUser ? `<button class="btn-remove" data-cid="${p.cabinet_id}">移出櫃子</button>` : `<span></span>`}
                 <span class="flip-hint">點擊翻面 →</span>
               </div>
             </div>
             <div class="flip-card-back">
               <div class="pyramid">
-                <p><strong>前調：</strong>${p.top || "—"}</p>
-                <p><strong>中調：</strong>${p.middle || "—"}</p>
-                <p><strong>後調：</strong>${p.base || "—"}</p>
+                <p><strong>前調：</strong>${p.top_note || "—"}</p>
+                <p><strong>中調：</strong>${p.middle_note || "—"}</p>
+                <p><strong>後調：</strong>${p.base_note || "—"}</p>
                 <p><strong>留香：</strong>${p.lasting || "約 4-6 小時"}</p>
                 <p><strong>季節：</strong>${p.season || "四季皆宜"}</p>
               </div>
-              <div class="review">「${p.review || "暫無短評"}」</div>
+              <div class="review">${p.review ? `「${p.review}」` : (currentUser ? "「尚未填寫短評」" : "「登入後可收藏並撰寫專屬短評」")}</div>
             </div>
           </div>
         `;
-        // 點擊「移出櫃子」不要觸發翻面
-        card.querySelector(".btn-remove").addEventListener("click", (e) => {
-          e.stopPropagation();
-          cabinet = cabinet.filter(c => c.id !== p.id);
-          saveData();
-          renderCabinet();
-        });
+        const removeBtn = card.querySelector(".btn-remove");
+        if (removeBtn) {
+          removeBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const cid = removeBtn.dataset.cid;
+            await sb.from("user_cabinet").delete().eq("id", cid);
+            await loadMyCabinet();
+            renderCards();
+          });
+        }
         card.addEventListener("click", () => card.classList.toggle("flipped"));
         grid.appendChild(card);
       });
     }
 
     // ==============================
-    // 2. 品牌 → 香水 連動選單邏輯
+    // 3. 登入 / 註冊邏輯
+    // ==============================
+    const authModal = document.getElementById("authModal");
+    const authMsg = document.getElementById("authMsg");
+
+    authBtn.addEventListener("click", async () => {
+      if (currentUser) {
+        await sb.auth.signOut();
+      } else {
+        authMsg.textContent = "";
+        authModal.classList.add("open");
+      }
+    });
+
+    document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
+    authModal.addEventListener("click", (e) => { if (e.target === authModal) authModal.classList.remove("open"); });
+
+    // 登入
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      authMsg.textContent = "登入中...";
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        authMsg.textContent = "登入失敗：" + error.message;
+      } else {
+        authModal.classList.remove("open");
+        e.target.reset();
+      }
+    });
+
+    // 註冊
+    document.getElementById("signUpBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || password.length < 6) {
+        authMsg.textContent = "請填寫 Email 與至少 6 碼密碼";
+        return;
+      }
+      authMsg.textContent = "註冊中...";
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) {
+        authMsg.textContent = "註冊失敗：" + error.message;
+      } else {
+        authMsg.textContent = "註冊成功！若系統有寄送驗證信，請先到信箱點擊確認連結後再登入。";
+      }
+    });
+
+    // ==============================
+    // 4. 品牌 → 香水 連動選單與新增
     // ==============================
     const brandSelect = document.getElementById("catalogBrandSelect");
     const perfumeSelect = document.getElementById("catalogPerfumeSelect");
@@ -701,17 +764,114 @@
     function updateNotesPreview() {
       const item = catalog.find(c => c.id === perfumeSelect.value);
       if (!item) return;
-      notesPreview.innerHTML = `
-        <strong>自動帶入香調：</strong><br>
-        前調：${item.top} ／ 中調：${item.middle} ／ 後調：${item.base}
-      `;
+      notesPreview.innerHTML = `<strong>自動帶入香調：</strong><br>前調：${item.top_note} ／ 中調：${item.middle_note} ／ 後調：${item.base_note}`;
     }
 
     brandSelect.addEventListener("change", () => populatePerfumesByBrand(brandSelect.value));
     perfumeSelect.addEventListener("change", updateNotesPreview);
 
+    const modal = document.getElementById("modalBackdrop");
+    const tabCatalog = document.getElementById("tabCatalog");
+    const tabManual = document.getElementById("tabManual");
+    const catalogForm = document.getElementById("catalogForm");
+    const manualForm = document.getElementById("manualForm");
+
+    document.getElementById("openModalBtn").addEventListener("click", () => {
+      if (!currentUser) {
+        authMsg.textContent = "請先登入，才能把香水收藏進自己的雲端櫃子喔！";
+        authModal.classList.add("open");
+        return;
+      }
+      populateBrands();
+      modal.classList.add("open");
+    });
+
+    [document.getElementById("closeModalBtn1"), document.getElementById("closeModalBtn2")].forEach(btn => {
+      btn.addEventListener("click", () => modal.classList.remove("open"));
+    });
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    tabCatalog.addEventListener("click", () => {
+      tabCatalog.classList.add("active");
+      tabManual.classList.remove("active");
+      catalogForm.style.display = "block";
+      manualForm.style.display = "none";
+    });
+
+    tabManual.addEventListener("click", () => {
+      tabManual.classList.add("active");
+      tabCatalog.classList.remove("active");
+      manualForm.style.display = "block";
+      catalogForm.style.display = "none";
+    });
+
+    // 從總表加入自己的雲端櫃子
+    catalogForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const perfumeId = perfumeSelect.value;
+      const rating = parseFloat(document.getElementById("catalogRating").value);
+      const review = document.getElementById("catalogReview").value.trim();
+
+      const { error } = await sb.from("user_cabinet").insert({
+        user_id: currentUser.id,
+        perfume_id: perfumeId,
+        rating,
+        review
+      });
+
+      if (error) {
+        alert("加入失敗：" + error.message);
+        return;
+      }
+      catalogForm.reset();
+      modal.classList.remove("open");
+      await loadMyCabinet();
+      renderCards();
+    });
+
+    // 手動新增至雲端總表 + 加入自己的櫃子
+    manualForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const notes = document.getElementById("mNotes").value.split("/");
+      const { data: newPerfume, error: pErr } = await sb
+        .from("perfumes")
+        .insert({
+          brand: document.getElementById("mBrand").value.trim(),
+          name: document.getElementById("mName").value.trim(),
+          category: document.getElementById("mCategory").value,
+          top_note: notes[0]?.trim() || "—",
+          middle_note: notes[1]?.trim() || "—",
+          base_note: notes[2]?.trim() || "—"
+        })
+        .select()
+        .single();
+
+      if (pErr) {
+        alert("新增到總表失敗：" + pErr.message);
+        return;
+      }
+
+      const { error: cErr } = await sb.from("user_cabinet").insert({
+        user_id: currentUser.id,
+        perfume_id: newPerfume.id,
+        rating: parseFloat(document.getElementById("mRating").value),
+        review: document.getElementById("mReview").value.trim()
+      });
+
+      if (cErr) {
+        alert("加入個人櫃子失敗：" + cErr.message);
+        return;
+      }
+
+      manualForm.reset();
+      modal.classList.remove("open");
+      await loadCatalog();
+      await loadMyCabinet();
+      renderCards();
+    });
+
     // ==============================
-    // 3. 抽籤與篩選互動
+    // 5. 抽籤與篩選互動
     // ==============================
     document.querySelectorAll(".mood-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -722,7 +882,7 @@
     });
 
     document.getElementById("drawBtn").addEventListener("click", () => {
-      const allMine = getMyFullPerfumes();
+      const allMine = getDisplayList();
       if (!allMine.length) return;
       const pool = allMine.filter(p =>
         currentMood === "全部" || (p.moods && p.moods.includes(currentMood))
@@ -743,98 +903,11 @@
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentCategory = btn.dataset.category;
-        renderCabinet();
+        renderCards();
       });
     });
 
-    // ==============================
-    // 4. Modal 與雙模式表單
-    // ==============================
-    const modal = document.getElementById("modalBackdrop");
-    const tabCatalog = document.getElementById("tabCatalog");
-    const tabManual = document.getElementById("tabManual");
-    const catalogForm = document.getElementById("catalogForm");
-    const manualForm = document.getElementById("manualForm");
-
-    document.getElementById("openModalBtn").addEventListener("click", () => {
-      populateBrands();
-      modal.classList.add("open");
-    });
-
-    [document.getElementById("closeModalBtn1"), document.getElementById("closeModalBtn2")].forEach(btn => {
-      btn.addEventListener("click", () => modal.classList.remove("open"));
-    });
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.classList.remove("open");
-    });
-
-    tabCatalog.addEventListener("click", () => {
-      tabCatalog.classList.add("active");
-      tabManual.classList.remove("active");
-      catalogForm.style.display = "block";
-      manualForm.style.display = "none";
-    });
-
-    tabManual.addEventListener("click", () => {
-      tabManual.classList.add("active");
-      tabCatalog.classList.remove("active");
-      manualForm.style.display = "block";
-      catalogForm.style.display = "none";
-    });
-
-    // 從資料庫加入我的櫃子
-    catalogForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const id = perfumeSelect.value;
-      const rating = parseFloat(document.getElementById("catalogRating").value);
-      const review = document.getElementById("catalogReview").value.trim();
-
-      const existing = cabinet.find(c => c.id === id);
-      if (existing) {
-        existing.rating = rating;
-        existing.review = review;
-      } else {
-        cabinet.unshift({ id, rating, review });
-      }
-      saveData();
-      catalogForm.reset();
-      modal.classList.remove("open");
-      renderCabinet();
-    });
-
-    // 手動新增至總表 + 加入我的櫃子
-    manualForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const notes = document.getElementById("mNotes").value.split("/");
-      const newId = "custom-" + Date.now();
-
-      const newCatalogItem = {
-        id: newId,
-        brand: document.getElementById("mBrand").value.trim(),
-        name: document.getElementById("mName").value.trim(),
-        category: document.getElementById("mCategory").value,
-        moods: ["日常乾淨", "約會溫柔"],
-        top: notes[0]?.trim() || "—",
-        middle: notes[1]?.trim() || "—",
-        base: notes[2]?.trim() || "—",
-        lasting: "依個人膚質",
-        season: "四季皆宜"
-      };
-
-      catalog.push(newCatalogItem);
-      cabinet.unshift({
-        id: newId,
-        rating: parseFloat(document.getElementById("mRating").value),
-        review: document.getElementById("mReview").value.trim()
-      });
-
-      saveData();
-      manualForm.reset();
-      modal.classList.remove("open");
-      renderCabinet();
-    });
-
-    renderCabinet();
+    init();
   </script>
 </body>
 </html>
