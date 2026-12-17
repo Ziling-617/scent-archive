@@ -142,6 +142,18 @@
       padding: 6px 15px; border-radius: 999px; font-size: 0.86rem; cursor: pointer; transition: all 0.2s;
     }
     .filter-btn.active, .filter-btn:hover { background: var(--oat); color: var(--text); border-color: var(--wood); }
+    .sub-filter-bar {
+      max-width: 1080px; margin: -4px auto 18px; padding: 0 20px;
+      display: none; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .sub-filter-bar.open { display: flex; }
+    .sub-filter-btn {
+      background: var(--card-bg); border: 1px dashed var(--wood); color: var(--muted);
+      padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; transition: all 0.15s;
+    }
+    .sub-filter-btn:hover, .sub-filter-btn.active {
+      background: var(--wood-dark); color: #fff; border-style: solid; border-color: var(--wood-dark);
+    }
     .count-badge { font-size: 0.86rem; color: var(--muted); }
 
     .alpha-bar-main { max-width: 1080px; margin: 0 auto 22px; padding: 0 20px; }
@@ -304,13 +316,15 @@
   <div class="toolbar">
     <div class="filter-section" id="filterBar">
       <button class="filter-btn active" data-category="全部">全部</button>
-      <button class="filter-btn" data-category="皂香麝香">皂香麝香</button>
-      <button class="filter-btn" data-category="木質雪松">木質雪松</button>
-      <button class="filter-btn" data-category="花香玫瑰">花香玫瑰</button>
-      <button class="filter-btn" data-category="清新果香">清新果香</button>
+      <button class="filter-btn" data-category="皂香麝香">皂香</button>
+      <button class="filter-btn" data-category="木質雪松">木質</button>
+      <button class="filter-btn" data-category="花香玫瑰">花香</button>
+      <button class="filter-btn" data-category="清新果香">清新</button>
     </div>
     <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
+  <!-- 第二層：進階細分類 -->
+  <div class="sub-filter-bar" id="subFilterBar"></div>
 
   <main class="grid" id="perfumeGrid"></main>
 
@@ -456,6 +470,16 @@
       "honey": "蜂蜜", "caramel": "焦糖", "chocolate": "巧克力", "praline": "果仁糖",
       "coffee": "咖啡", "sage": "鼠尾草", "clary sage": "快樂鼠尾草", "rosemary": "迷迭香",
       "basil": "羅勒", "thyme": "百里香", "bay leaf": "月桂葉", "eucalyptus": "尤加利",
+      "iso e super": "龍涎酮", "ambroxan": "降龍涎香醚", "cetalox": "雪松醚","clove": "丁香", "rhubarb": "大黃", "rhuburb": "大黃",
+      "red apple": "紅蘋果", "green apple": "青蘋果", "carnation": "康乃馨",
+      "suede": "麂皮", "paprika": "紅甜椒", "beeswax": "蜂蠟",
+      "champaca": "黃玉蘭", "nashi pear": "水梨", "lotus": "蓮花",
+      "white tea": "白茶", "black tea": "紅茶", "mate": "瑪黛茶",
+      "almond": "杏仁", "apricot": "杏桃", "cherry": "櫻桃",
+      "litchi": "荔枝", "lychee": "荔枝", "mandarin": "柑橘",
+      "pomelo": "柚子", "star anise": "八角", "anise": "茴香",
+      "fennel": "茴香", "basil": "羅勒", "mint": "薄荷",
+      "peppermint": "胡椒薄荷", "hinoki": "檜木", "hinoki wood": "檜木",
       "iso e super": "龍涎酮", "ambroxan": "降龍涎香醚", "cetalox": "雪松醚"
     };
 
@@ -587,7 +611,10 @@
 
       let query = sb.from("perfumes").select("*", { count: "exact" }).eq("status", "approved");
       if (currentCategory !== "全部") query = query.eq("category", currentCategory);
-      if (mainBrandLetter) query = query.ilike("brand", `${mainBrandLetter}%`);
+      if (currentSubKw) {
+        const sk = `%${currentSubKw}%`;
+        query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
+      }
       if (q) {
         const pattern = `%${q}%`;
         query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
@@ -901,6 +928,7 @@
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentCategory = btn.dataset.category;
+        renderSubFilters(currentCategory); // 展開對應的細分類
         currentPage = 1;
         renderCards();
       });
