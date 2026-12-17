@@ -438,55 +438,118 @@
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    // 常見英文香調 → 中文自動對照表
+    // 超完整常用香調中英對照字典（涵蓋絕大多數常見香調，已去除重複項目）
     const NOTE_DICT = {
-      "bergamot": "佛手柑", "lemon": "檸檬", "orange": "甜橙", "mandarin orange": "柑橘",
-      "orange blossom": "橙花", "orange leaf": "橙葉", "neroli": "橙花油", "grapefruit": "葡萄柚",
-      "yuzu": "柚子", "lime": "萊姆", "blood orange": "血橙", "tangerine": "橘子",
-      "petitgrain": "苦橙葉", "bitter orange": "苦橙", "citruses": "柑橘調",
+      // 柑橘調
+      "bergamot": "佛手柑", "calabrian bergamot": "卡拉布里亞佛手柑", "sicilian bergamot": "西西里佛手柑",
+      "lemon": "檸檬", "sicilian lemon": "西西里檸檬", "amalfi lemon": "阿瑪菲檸檬", "lemon verbena": "檸檬馬鞭草",
+      "orange": "甜橙", "mandarin orange": "柑橘", "mandarin": "柑橘", "clementine": "克萊門汀橘",
+      "bitter orange": "苦橙", "blood orange": "血橙", "tangerine": "橘子", "yuzu": "柚子",
+      "pomelo": "柚子", "grapefruit": "葡萄柚", "lime": "萊姆", "kumquat": "金橘",
+      "neroli": "橙花油", "orange blossom": "橙花", "orange leaf": "橙葉", "petitgrain": "苦橙葉",
+      "citruses": "柑橘調", "citrus notes": "柑橘調",
+
+      // 花香調
       "rose": "玫瑰", "turkish rose": "土耳其玫瑰", "bulgarian rose": "保加利亞玫瑰",
-      "white rose": "白玫瑰", "damask rose": "大馬士革玫瑰", "jasmine": "茉莉",
-      "jasmine sambac": "小花茉莉", "egyptian jasmine": "埃及茉莉", "tuberose": "晚香玉",
-      "lily-of-the-valley": "鈴蘭", "lily": "百合", "iris": "鳶尾花", "violet": "紫羅蘭",
+      "damask rose": "大馬士革玫瑰", "may rose": "五月玫瑰", "white rose": "白玫瑰",
+      "taif rose": "塔伊夫玫瑰", "tea rose": "茶玫瑰", "rose hip": "玫瑰果", "rose water": "玫瑰水",
+      "jasmine": "茉莉", "jasmine sambac": "小花茉莉", "egyptian jasmine": "埃及茉莉",
+      "star jasmine": "星茉莉", "night blooming jasmine": "夜來香",
+      "tuberose": "晚香玉", "lily-of-the-valley": "鈴蘭", "lily": "百合", "water lily": "睡蓮",
+      "iris": "鳶尾花", "orris": "鳶尾根", "orris root": "鳶尾根", "violet": "紫羅蘭", "violet leaf": "紫羅蘭葉",
       "peony": "牡丹", "lavender": "薰衣草", "magnolia": "木蘭", "gardenia": "梔子花",
       "ylang-ylang": "依蘭", "mimosa": "含羞草", "geranium": "天竺葵", "freesia": "小蒼蘭",
-      "orchid": "蘭花", "heliotrope": "天芥菜", "white flowers": "白花", "floral notes": "花香調",
-      "pink pepper": "粉紅胡椒", "black pepper": "黑胡椒", "cardamom": "小豆蔻", "cinnamon": "肉桂",
-      "nutmeg": "肉豆蔻", "cloves": "丁香", "ginger": "生薑", "saffron": "藏紅花",
-      "coriander": "芫荽", "cumin": "小茴香", "juniper berries": "杜松子", "juniper": "杜松",
-      "musk": "麝香", "white musk": "白麝香", "ambrette (musk mallow)": "黃葵籽",
+      "orchid": "蘭花", "heliotrope": "天芥菜", "lilac": "丁香花", "frangipani": "雞蛋花",
+      "osmanthus": "桂花", "lotus": "蓮花", "hibiscus": "木槿花", "hyacinth": "風信子",
+      "narcissus": "水仙", "carnation": "康乃馨", "camellia": "山茶花", "cherry blossom": "櫻花",
+      "champaca": "黃玉蘭", "tiare flower": "梔子花(大溪地)", "immortelle": "蠟菊",
+      "honeysuckle": "忍冬", "wisteria": "紫藤", "poppy": "罌粟花", "marigold": "萬壽菊",
+      "white flowers": "白花", "white floral": "白花", "floral notes": "花香調", "yellow floral": "黃花",
+
+      // 辛香與草本調
+      "pink pepper": "粉紅胡椒", "black pepper": "黑胡椒", "white pepper": "白胡椒", "sichuan pepper": "花椒",
+      "pepper": "胡椒", "cardamom": "小豆蔻", "cinnamon": "肉桂", "nutmeg": "肉豆蔻",
+      "clove": "丁香", "cloves": "丁香", "ginger": "生薑", "saffron": "藏紅花",
+      "coriander": "芫荽", "cumin": "小茴香", "star anise": "八角", "anise": "茴香", "fennel": "茴香",
+      "paprika": "紅甜椒", "chili pepper": "辣椒", "pimento": "多香果",
+      "juniper": "杜松", "juniper berries": "杜松子", "sage": "鼠尾草", "clary sage": "快樂鼠尾草",
+      "rosemary": "迷迭香", "basil": "羅勒", "thyme": "百里香", "bay leaf": "月桂葉",
+      "eucalyptus": "尤加利", "mint": "薄荷", "peppermint": "胡椒薄荷", "spearmint": "綠薄荷",
+      "tarragon": "龍蒿", "artemisia": "艾草", "angelica": "當歸", "oregano": "奧勒岡",
+      "cypress": "絲柏", "pine": "松樹", "pine tree": "松樹", "fir": "冷杉", "balsam fir": "香脂冷杉",
+
+      // 木質、樹脂與東方調
       "cedar": "雪松", "virginia cedar": "維吉尼亞雪松", "atlas cedar": "大西洋雪松",
-      "sandalwood": "檀香", "vetiver": "香根草", "patchouli": "廣藿香", "oakmoss": "橡木苔",
-      "amber": "琥珀", "ambergris": "龍涎香", "benzoin": "安息香", "labdanum": "勞丹脂",
-      "olibanum": "乳香", "incense": "焚香", "myrrh": "沒藥", "tonka bean": "零陵香豆",
-      "vanilla": "香草", "guaiac wood": "癒創木", "cypress": "絲柏", "pine": "松樹",
-      "birch": "樺木", "oud": "沉香", "agarwood (oud)": "沉香", "cashmeran": "羊絨木",
-      "white woods": "白木", "woody notes": "木質調", "tobacco": "菸草", "leather": "皮革",
-      "pear": "梨", "apple": "蘋果", "peach": "桃子", "plum": "李子", "fig": "無花果",
-      "black currant": "黑醋栗", "cassis": "黑醋栗葉", "raspberry": "覆盆子", "strawberry": "草莓",
-      "coconut": "椰子", "pineapple": "鳳梨", "melon": "甜瓜", "fruity notes": "果香調",
-      "green notes": "綠葉調", "green tea": "綠茶", "tea": "茶香", "bamboo": "竹子",
-      "aldehydes": "醛香", "sea salt": "海鹽", "sea notes": "海洋調", "water notes": "水生調",
-      "honey": "蜂蜜", "caramel": "焦糖", "chocolate": "巧克力", "praline": "果仁糖",
-      "coffee": "咖啡", "sage": "鼠尾草", "clary sage": "快樂鼠尾草", "rosemary": "迷迭香",
-      "basil": "羅勒", "thyme": "百里香", "bay leaf": "月桂葉", "eucalyptus": "尤加利",
-      "iso e super": "龍涎酮", "ambroxan": "降龍涎香醚", "cetalox": "雪松醚","clove": "丁香", "rhubarb": "大黃", "rhuburb": "大黃",
-      "red apple": "紅蘋果", "green apple": "青蘋果", "carnation": "康乃馨",
-      "suede": "麂皮", "paprika": "紅甜椒", "beeswax": "蜂蠟",
-      "champaca": "黃玉蘭", "nashi pear": "水梨", "lotus": "蓮花",
-      "white tea": "白茶", "black tea": "紅茶", "mate": "瑪黛茶",
-      "almond": "杏仁", "apricot": "杏桃", "cherry": "櫻桃",
-      "litchi": "荔枝", "lychee": "荔枝", "mandarin": "柑橘",
-      "pomelo": "柚子", "star anise": "八角", "anise": "茴香",
-      "fennel": "茴香", "basil": "羅勒", "mint": "薄荷",
-      "peppermint": "胡椒薄荷", "hinoki": "檜木", "hinoki wood": "檜木",
-      "iso e super": "龍涎酮", "ambroxan": "降龍涎香醚", "cetalox": "雪松醚"
+      "texas cedar": "德州雪松", "white cedar": "白雪松", "white cedar extract": "白雪松萃取",
+      "sandalwood": "檀香", "australian sandalwood": "澳洲檀香", "vetiver": "香根草",
+      "haitian vetiver": "海地香根草", "patchouli": "廣藿香", "oakmoss": "橡木苔", "moss": "苔蘚",
+      "amber": "琥珀", "ambergris": "龍涎香", "white amber": "白琥珀",
+      "benzoin": "安息香", "labdanum": "勞丹脂", "olibanum": "乳香", "incense": "焚香",
+      "myrrh": "沒藥", "opoponax": "紅沒藥", "elemi": "欖香脂", "styrax": "蘇合香",
+      "mastic or lentisque": "乳香黃連木", "galbanum": "白松香",
+      "tonka bean": "零陵香豆", "vanilla": "香草", "vanille": "香草", "tahitian vanilla": "大溪地香草",
+      "madagascar vanilla": "馬達加斯加香草", "bourbon vanilla": "波本香草",
+      "guaiac wood": "癒創木", "birch": "樺木", "oud": "沉香", "agarwood (oud)": "沉香",
+      "cashmeran": "羊絨木", "cashmere wood": "羊絨木", "hinoki": "檜木", "hinoki wood": "檜木",
+      "amyris": "阿米香樹", "mahogany": "桃花心木", "ebony": "黑檀木", "driftwood": "漂流木",
+      "white wood": "白木", "white woods": "白木", "woody notes": "木質調", "woodsy notes": "木質調",
+      "precious woods": "珍貴木質", "dry wood": "乾燥木質",
+      "tobacco": "菸草", "leather": "皮革", "suede": "麂皮", "smoke": "煙燻", "papyrus": "紙莎草",
+
+      // 麝香與合成體香
+      "musk": "麝香", "white musk": "白麝香", "ambrette (musk mallow)": "黃葵籽", "ambrette": "黃葵籽",
+      "iso e super": "龍涎酮", "ambroxan": "降龍涎香醚", "cetalox": "雪松醚",
+      "amyl salicylate": "水楊酸戊酯", "aldehydes": "醛香", "powder": "粉香", "powdery notes": "粉香調",
+
+      // 果香調
+      "pear": "梨", "nashi pear": "水梨", "apple": "蘋果", "red apple": "紅蘋果", "green apple": "青蘋果",
+      "peach": "桃子", "white peach": "白桃", "nectarine": "油桃", "apricot": "杏桃",
+      "plum": "李子", "fig": "無花果", "fig leaf": "無花果葉", "fig tree": "無花果樹",
+      "black currant": "黑醋栗", "cassis": "黑醋栗葉", "red currant": "紅醋栗",
+      "raspberry": "覆盆子", "strawberry": "草莓", "blackberry": "黑莓", "blueberry": "藍莓", "cherry": "櫻桃",
+      "coconut": "椰子", "pineapple": "鳳梨", "melon": "甜瓜", "watermelon": "西瓜",
+      "mango": "芒果", "passionfruit": "百香果", "litchi": "荔枝", "lychee": "荔枝",
+      "pomegranate": "石榴", "quince": "榅桲", "rhubarb": "大黃", "rhuburb": "大黃",
+      "dried fruits": "果乾", "red berries": "紅漿果", "fruity notes": "果香調",
+
+      // 綠意、茶香與水生調
+      "green notes": "綠葉調", "grass": "青草", "ivy": "常春藤", "bamboo": "竹子", "fern": "蕨類",
+      "green tea": "綠茶", "white tea": "白茶", "black tea": "紅茶", "tea": "茶香", "mate": "瑪黛茶",
+      "sea salt": "海鹽", "salt": "鹽", "sea notes": "海洋調", "water notes": "水生調",
+      "ozonic notes": "空氣臭氧調", "solar notes": "陽光調", "rain notes": "雨水調", "mineral notes": "礦物調",
+
+      // 美食調
+      "honey": "蜂蜜", "beeswax": "蜂蠟", "caramel": "焦糖", "sugar": "糖",
+      "chocolate": "巧克力", "dark chocolate": "黑巧克力", "cacao": "可可", "praline": "果仁糖",
+      "coffee": "咖啡", "almond": "杏仁", "bitter almond": "苦杏仁", "hazelnut": "榛果",
+      "milk": "牛奶", "whipped cream": "鮮奶油", "rum": "蘭姆酒", "cognac": "干邑白蘭地", "liquor": "烈酒"
     };
+
+    // 模糊字根備用表（如果精準查不到，就拆字根翻譯，避免大片英文出現）
+    const NOTE_ROOTS = [
+      ["vanilla", "香草"], ["vanille", "香草"], ["rose", "玫瑰"], ["jasmine", "茉莉"],
+      ["cedar", "雪松"], ["sandalwood", "檀香"], ["musk", "麝香"], ["amber", "琥珀"],
+      ["oud", "沉香"], ["leather", "皮革"], ["tobacco", "菸草"], ["wood", "木質"],
+      ["floral", "花香"], ["citrus", "柑橘"], ["fruity", "果香"], ["spicy", "辛香"],
+      ["pepper", "胡椒"], ["apple", "蘋果"], ["pear", "梨"], ["peach", "桃"],
+      ["tea", "茶香"], ["mint", "薄荷"], ["lavender", "薰衣草"], ["bergamot", "佛手柑"],
+      ["lemon", "檸檬"], ["orange", "橙"], ["patchouli", "廣藿香"], ["vetiver", "香根草"],
+      ["orris", "鳶尾根"], ["iris", "鳶尾花"], ["violet", "紫羅蘭"], ["fig", "無花果"],
+      ["sea", "海洋"], ["water", "水生"], ["green", "綠葉"], ["white", "白"]
+    ];
 
     function translateNotes(str) {
       if (!str || str === "—") return "—";
       if (/[\u4e00-\u9fa5]/.test(str)) return str;
-      return str.split(",").map(p => NOTE_DICT[p.trim().toLowerCase()] || p.trim()).join("、");
+      return str.split(",").map(raw => {
+        const clean = raw.trim().toLowerCase();
+        if (NOTE_DICT[clean]) return NOTE_DICT[clean];
+        // 找不到完全符合的，就用字根模糊比對
+        for (const [root, zh] of NOTE_ROOTS) {
+          if (clean.includes(root)) return zh;
+        }
+        return raw.trim();
+      }).join("、");
     }
 
     let currentView = "explore"; // "explore" 或 "cabinet"
