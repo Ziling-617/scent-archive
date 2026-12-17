@@ -92,13 +92,45 @@
     .filter-btn.active, .filter-btn:hover { background: var(--oat); color: var(--text); border-color: var(--wood); }
     .count-badge { font-size: 0.88rem; color: var(--muted); }
 
-    .search-bar-wrap { max-width: 1080px; margin: 0 auto 24px; padding: 0 20px; }
+    .search-bar-wrap { max-width: 1080px; margin: 0 auto 12px; padding: 0 20px; }
     .search-input {
       width: 100%; padding: 12px 18px; border: 1px solid var(--border); border-radius: 999px;
       background: var(--card-bg); font-family: inherit; font-size: 0.94rem; color: var(--text);
       outline: none; transition: border-color 0.2s, box-shadow 0.2s;
     }
     .search-input:focus { border-color: var(--wood-dark); box-shadow: 0 0 0 3px rgba(159, 133, 107, 0.14); }
+
+    /* A-Z 品牌字母篩選列 */
+    .alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .alpha-bar-main {
+      max-width: 1080px;
+      margin: 0 auto 22px;
+      padding: 0 20px;
+    }
+    .alpha-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .alpha-btn:hover { background: var(--oat); color: var(--text); }
+    .alpha-btn.active {
+      background: var(--text);
+      color: #fffdf9;
+      border-color: var(--text);
+      font-weight: 600;
+    }
 
     .grid {
       max-width: 1080px; margin: 0 auto; padding: 0 20px;
@@ -163,7 +195,7 @@
 
     .modal {
       background: var(--card-bg); border-radius: 22px; padding: 28px;
-      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
     }
     .modal h2 { margin-bottom: 6px; font-size: 1.25rem; }
@@ -183,7 +215,6 @@
       background: #fff; font-family: inherit; font-size: 0.92rem; color: var(--text);
     }
 
-    /* 可順暢滑動的搜尋結果清單 */
     .result-list {
       max-height: 210px;
       overflow-y: auto;
@@ -268,6 +299,11 @@
     />
   </div>
 
+  <!-- 主畫面品牌 A-Z 篩選列 -->
+  <div class="alpha-bar-main">
+    <div class="alpha-bar" id="mainAlphaBar"></div>
+  </div>
+
   <main class="grid" id="perfumeGrid"></main>
 
   <div class="pagination" id="paginationBar" style="display: none;">
@@ -338,13 +374,17 @@
 
       <form id="catalogForm">
         <div class="form-group">
-          <label>1. 輸入品牌或香水關鍵字（即時搜尋雲端總表）</label>
+          <label>1. 品牌首字母快篩（只篩選品牌）</label>
+          <div class="alpha-bar" id="modalAlphaBar"></div>
+        </div>
+        <div class="form-group">
+          <label>2. 輸入品牌或香水關鍵字（可搭配上方字母）</label>
           <input type="search" id="catalogSearch" placeholder="例如：Aesop、Le Labo、Hwyl、Another 13..." />
         </div>
         <div class="form-group">
-          <label>2. 點選搜尋結果（可上下滑動）</label>
+          <label>3. 點選搜尋結果（可上下滑動）</label>
           <div class="result-list" id="catalogResultList">
-            <div class="result-empty">請在上方輸入關鍵字搜尋香水～</div>
+            <div class="result-empty">請點選上方字母或輸入關鍵字搜尋～</div>
           </div>
           <input type="hidden" id="selectedPerfumeId" required />
         </div>
@@ -419,6 +459,54 @@
         .replace(/'/g, "&#39;");
     }
 
+    // 常見英文香調 → 中文自動對照表（原本就是中文的會保持不變）
+    const NOTE_DICT = {
+      "bergamot": "佛手柑", "lemon": "檸檬", "orange": "甜橙", "mandarin orange": "柑橘",
+      "orange blossom": "橙花", "orange leaf": "橙葉", "neroli": "橙花油", "grapefruit": "葡萄柚",
+      "yuzu": "柚子", "lime": "萊姆", "blood orange": "血橙", "tangerine": "橘子",
+      "petitgrain": "苦橙葉", "bitter orange": "苦橙", "citruses": "柑橘調",
+      "rose": "玫瑰", "turkish rose": "土耳其玫瑰", "bulgarian rose": "保加利亞玫瑰",
+      "white rose": "白玫瑰", "damask rose": "大馬士革玫瑰", "jasmine": "茉莉",
+      "jasmine sambac": "小花茉莉", "egyptian jasmine": "埃及茉莉", "tuberose": "晚香玉",
+      "lily-of-the-valley": "鈴蘭", "lily": "百合", "iris": "鳶尾花", "violet": "紫羅蘭",
+      "peony": "牡丹", "lavender": "薰衣草", "magnolia": "木蘭", "gardenia": "梔子花",
+      "ylang-ylang": "依蘭", "mimosa": "含羞草", "geranium": "天竺葵", "freesia": "小蒼蘭",
+      "orchid": "蘭花", "heliotrope": "天芥菜", "white flowers": "白花", "floral notes": "花香調",
+      "pink pepper": "粉紅胡椒", "black pepper": "黑胡椒", "cardamom": "小豆蔻", "cinnamon": "肉桂",
+      "nutmeg": "肉豆蔻", "cloves": "丁香", "ginger": "生薑", "saffron": "藏紅花",
+      "coriander": "芫荽", "cumin": "小茴香", "juniper berries": "杜松子", "juniper": "杜松",
+      "musk": "麝香", "white musk": "白麝香", "ambrette (musk mallow)": "黃葵籽",
+      "cedar": "雪松", "virginia cedar": "維吉尼亞雪松", "atlas cedar": "大西洋雪松",
+      "sandalwood": "檀香", "vetiver": "香根草", "patchouli": "廣藿香", "oakmoss": "橡木苔",
+      "amber": "琥珀", "ambergris": "龍涎香", "benzoin": "安息香", "labdanum": "勞丹脂",
+      "olibanum": "乳香", "incense": "焚香", "myrrh": "沒藥", "tonka bean": "零陵香豆",
+      "vanilla": "香草", "guaiac wood": "癒創木", "cypress": "絲柏", "pine": "松樹",
+      "birch": "樺木", "oud": "沉香", "agarwood (oud)": "沉香", "cashmeran": "羊絨木",
+      "white woods": "白木", "woody notes": "木質調", "tobacco": "菸草", "leather": "皮革",
+      "pear": "梨", "apple": "蘋果", "peach": "桃子", "plum": "李子", "fig": "無花果",
+      "black currant": "黑醋栗", "cassis": "黑醋栗葉", "raspberry": "覆盆子", "strawberry": "草莓",
+      "coconut": "椰子", "pineapple": "鳳梨", "melon": "甜瓜", "fruity notes": "果香調",
+      "green notes": "綠葉調", "green tea": "綠茶", "tea": "茶香", "bamboo": "竹子",
+      "aldehydes": "醛香", "sea salt": "海鹽", "sea notes": "海洋調", "water notes": "水生調",
+      "honey": "蜂蜜", "caramel": "焦糖", "chocolate": "巧克力", "praline": "果仁糖",
+      "coffee": "咖啡", "sage": "鼠尾草", "clary sage": "快樂鼠尾草", "rosemary": "迷迭香",
+      "basil": "羅勒", "thyme": "百里香", "bay leaf": "月桂葉", "eucalyptus": "尤加利",
+      "iso e super": "龍涎酮", "ambroxan": "降龍涎香醚", "cetalox": "雪松醚"
+    };
+
+    function translateNotes(str) {
+      if (!str || str === "—") return "—";
+      // 如果原本已經有中文字，直接保留
+      if (/[\u4e00-\u9fa5]/.test(str)) return str;
+      return str
+        .split(",")
+        .map(part => {
+          const clean = part.trim().toLowerCase();
+          return NOTE_DICT[clean] || part.trim();
+        })
+        .join("、");
+    }
+
     let currentUser = null;
     let totalCatalogCount = 0;
     let currentCatalogPageItems = [];
@@ -427,6 +515,8 @@
     let currentCategory = "全部";
     let currentMood = "全部";
     let searchQuery = "";
+    let mainBrandLetter = "";   // 主畫面品牌開頭字母
+    let modalBrandLetter = "";  // 彈窗品牌開頭字母
     let currentPage = 1;
     const PAGE_SIZE = 12;
 
@@ -448,6 +538,35 @@
     const editPerfumeTitle = document.getElementById("editPerfumeTitle");
     const editRating = document.getElementById("editRating");
     const editReview = document.getElementById("editReview");
+
+    // 產生 A-Z 字母列
+    function buildAlphaBar(containerEl, onSelect) {
+      const letters = ["全部", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+      containerEl.innerHTML = "";
+      letters.forEach(ch => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "alpha-btn" + (ch === "全部" ? " active" : "");
+        btn.textContent = ch;
+        btn.addEventListener("click", () => {
+          containerEl.querySelectorAll(".alpha-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          onSelect(ch === "全部" ? "" : ch);
+        });
+        containerEl.appendChild(btn);
+      });
+    }
+
+    buildAlphaBar(document.getElementById("mainAlphaBar"), (letter) => {
+      mainBrandLetter = letter;
+      currentPage = 1;
+      renderCards();
+    });
+
+    buildAlphaBar(document.getElementById("modalAlphaBar"), (letter) => {
+      modalBrandLetter = letter;
+      searchCatalogForModal(document.getElementById("catalogSearch").value);
+    });
 
     async function init() {
       const { data: { session } } = await sb.auth.getSession();
@@ -508,6 +627,7 @@
         .eq("status", "approved");
 
       if (currentCategory !== "全部") query = query.eq("category", currentCategory);
+      if (mainBrandLetter) query = query.ilike("brand", `${mainBrandLetter}%`);
       if (q) {
         const pattern = `%${q}%`;
         query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
@@ -542,8 +662,12 @@
         const filtered = allList.filter(p => {
           const matchCategory = currentCategory === "全部" || p.category === currentCategory;
           if (!matchCategory) return false;
+          if (mainBrandLetter && !String(p.brand).toUpperCase().startsWith(mainBrandLetter)) return false;
           if (!q) return true;
-          const haystack = `${p.brand} ${p.name} ${p.category} ${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""} ${p.review || ""}`.toLowerCase();
+          const tTop = translateNotes(p.top_note);
+          const tMid = translateNotes(p.middle_note);
+          const tBase = translateNotes(p.base_note);
+          const haystack = `${p.brand} ${p.name} ${p.category} ${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""} ${tTop} ${tMid} ${tBase} ${p.review || ""}`.toLowerCase();
           return haystack.includes(q);
         });
         totalFiltered = filtered.length;
@@ -567,8 +691,8 @@
       if (pageItems.length === 0) {
         paginationBar.style.display = "none";
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">${
-          searchQuery.trim()
-            ? "找不到符合這個關鍵字的香水，試試別的字吧！"
+          (searchQuery.trim() || mainBrandLetter)
+            ? "找不到符合條件的香水，試試換個字母或關鍵字吧！"
             : (currentUser ? "你的香水櫃還空空的，點右上角「+ 加入香水」搜尋挑幾瓶吧！" : "這個分類目前沒有香水。")
         }</p>`;
         return;
@@ -600,9 +724,9 @@
             </div>
             <div class="flip-card-back">
               <div class="pyramid">
-                <p><strong>前調：</strong>${esc(p.top_note || "—")}</p>
-                <p><strong>中調：</strong>${esc(p.middle_note || "—")}</p>
-                <p><strong>後調：</strong>${esc(p.base_note || "—")}</p>
+                <p><strong>前調：</strong>${esc(translateNotes(p.top_note))}</p>
+                <p><strong>中調：</strong>${esc(translateNotes(p.middle_note))}</p>
+                <p><strong>後調：</strong>${esc(translateNotes(p.base_note))}</p>
                 <p><strong>留香：</strong>${esc(p.lasting || "依個人膚質（約 4-8 小時）")}</p>
                 <p><strong>季節：</strong>${esc(p.season || "四季皆宜")}</p>
               </div>
@@ -685,7 +809,6 @@
       window.scrollTo({ top: document.querySelector(".toolbar").offsetTop - 20, behavior: "smooth" });
     });
 
-    // 登入 / 註冊
     const authModal = document.getElementById("authModal");
     const authMsg = document.getElementById("authMsg");
     authBtn.addEventListener("click", async () => {
@@ -715,7 +838,7 @@
       authMsg.textContent = error ? "註冊失敗：" + error.message : "註冊成功！可直接點「登入」進入你的雲端香水櫃。";
     });
 
-    // 彈窗內「可滑動搜尋結果清單」
+    // 彈窗內「A-Z 品牌篩選 ＋ 可滑動搜尋結果清單」
     const catalogSearch = document.getElementById("catalogSearch");
     const catalogResultList = document.getElementById("catalogResultList");
     const selectedPerfumeId = document.getElementById("selectedPerfumeId");
@@ -729,11 +852,16 @@
         .from("perfumes")
         .select("*")
         .order("brand", { ascending: true })
-        .limit(40);
+        .limit(60);
+
+      if (modalBrandLetter) {
+        query = query.ilike("brand", `${modalBrandLetter}%`);
+      }
       if (q) {
         const pattern = `%${q}%`;
         query = query.or(`brand.ilike.${pattern},name.ilike.${pattern}`);
       }
+
       const { data, error } = await query;
       if (error) {
         catalogResultList.innerHTML = `<div class="result-empty">搜尋失敗，請稍後再試</div>`;
@@ -757,7 +885,7 @@
           catalogResultList.querySelectorAll(".result-item").forEach(el => el.classList.remove("selected"));
           item.classList.add("selected");
           selectedPerfumeId.value = p.id;
-          notesPreview.innerHTML = `<strong>已選：${esc(p.brand)} — ${esc(p.name)}</strong><br>前調：${esc(p.top_note)}<br>中調：${esc(p.middle_note)}<br>後調：${esc(p.base_note)}`;
+          notesPreview.innerHTML = `<strong>已選：${esc(p.brand)} — ${esc(p.name)}</strong><br>前調：${esc(translateNotes(p.top_note))}<br>中調：${esc(translateNotes(p.middle_note))}<br>後調：${esc(translateNotes(p.base_note))}`;
         });
         catalogResultList.appendChild(item);
       });
