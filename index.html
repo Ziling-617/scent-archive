@@ -301,6 +301,16 @@
     .rating { color: #c59b6d; font-size: 0.95rem; }
 
     .card-footer-row { display: flex; justify-content: space-between; align-items: center; }
+    .card-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn-edit {
+      background: transparent;
+      border: none;
+      color: var(--wood-dark);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-edit:hover { text-decoration: underline; }
 
     .btn-remove {
       background: transparent;
@@ -532,6 +542,29 @@
     </div>
   </div>
 
+  <!-- 編輯評分與短評 Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal" style="max-width: 420px;">
+      <h2>編輯評分與短評</h2>
+      <p class="modal-sub" id="editPerfumeTitle">—</p>
+      <form id="editForm">
+        <input type="hidden" id="editCabinetId" />
+        <div class="form-group">
+          <label>我的評分 (1 - 5)</label>
+          <input type="number" id="editRating" min="1" max="5" step="0.5" required />
+        </div>
+        <div class="form-group">
+          <label>個人短評</label>
+          <textarea id="editReview" rows="3" placeholder="記錄這瓶香水的感覺、適合的場合..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="closeEditBtn">取消</button>
+          <button type="submit" class="btn-add">儲存更新</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 新增 / 選擇香水 Modal -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
@@ -650,6 +683,14 @@
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
     const pageInfo = document.getElementById("pageInfo");
+
+    // 編輯 Modal 元素
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+    const editCabinetId = document.getElementById("editCabinetId");
+    const editPerfumeTitle = document.getElementById("editPerfumeTitle");
+    const editRating = document.getElementById("editRating");
+    const editReview = document.getElementById("editReview");
 
     // ==============================
     // 2. 初始化：讀取登入狀態與雲端資料
@@ -775,7 +816,12 @@
                 <div class="rating">${p.rating ? `★ ${esc(p.rating)} / 5` : "公開總表香款"}</div>
               </div>
               <div class="card-footer-row">
-                ${currentUser ? `<button class="btn-remove" data-cid="${esc(p.cabinet_id)}">移出櫃子</button>` : `<span></span>`}
+                ${currentUser
+                  ? `<div class="card-actions">
+                       <button class="btn-edit" data-cid="${esc(p.cabinet_id)}">編輯</button>
+                       <button class="btn-remove" data-cid="${esc(p.cabinet_id)}">移出櫃子</button>
+                     </div>`
+                  : `<span></span>`}
                 <span class="flip-hint">點擊翻面 →</span>
               </div>
             </div>
@@ -791,6 +837,21 @@
             </div>
           </div>
         `;
+
+        // 編輯評分與短評
+        const editBtn = card.querySelector(".btn-edit");
+        if (editBtn) {
+          editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            editCabinetId.value = p.cabinet_id;
+            editPerfumeTitle.textContent = `${p.brand} — ${p.name}`;
+            editRating.value = p.rating ?? 4.5;
+            editReview.value = p.review ?? "";
+            editModal.classList.add("open");
+          });
+        }
+
+        // 移出櫃子
         const removeBtn = card.querySelector(".btn-remove");
         if (removeBtn) {
           removeBtn.addEventListener("click", async (e) => {
@@ -801,6 +862,7 @@
             renderCards();
           });
         }
+
         card.addEventListener("click", () => card.classList.toggle("flipped"));
         grid.appendChild(card);
       });
@@ -815,6 +877,30 @@
         paginationBar.style.display = "none";
       }
     }
+
+    // 儲存編輯
+    document.getElementById("closeEditBtn").addEventListener("click", () => editModal.classList.remove("open"));
+    editModal.addEventListener("click", (e) => { if (e.target === editModal) editModal.classList.remove("open"); });
+
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cid = editCabinetId.value;
+      const newRating = parseFloat(editRating.value);
+      const newReview = editReview.value.trim();
+
+      const { error } = await sb
+        .from("user_cabinet")
+        .update({ rating: newRating, review: newReview })
+        .eq("id", cid);
+
+      if (error) {
+        alert("更新失敗：" + error.message);
+        return;
+      }
+      editModal.classList.remove("open");
+      await loadMyCabinet();
+      renderCards();
+    });
 
     // 搜尋與分頁事件
     searchInput.addEventListener("input", () => {
