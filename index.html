@@ -29,16 +29,9 @@
     }
 
     header {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 24px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+      max-width: 1080px; margin: 0 auto; padding: 24px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
-
     .brand { font-size: 1.35rem; letter-spacing: 0.12em; font-weight: 600; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .user-badge { font-size: 0.85rem; color: var(--muted); margin-right: 4px; }
@@ -130,6 +123,10 @@
       display: inline-block; background: var(--oat); color: var(--text);
       font-size: 0.78rem; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
     }
+    .pending-tag {
+      display: inline-block; background: #f3e2d3; color: #9c5b2f;
+      font-size: 0.74rem; padding: 3px 10px; border-radius: 999px; margin-left: 6px;
+    }
     .perfume-brand { font-size: 0.82rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
     .perfume-name { font-size: 1.25rem; margin: 4px 0 8px; }
     .rating { color: #c59b6d; font-size: 0.95rem; }
@@ -185,6 +182,31 @@
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: #fff; font-family: inherit; font-size: 0.92rem; color: var(--text);
     }
+
+    /* 可順暢滑動的搜尋結果清單 */
+    .result-list {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      padding: 4px;
+    }
+    .result-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .result-item:hover { background: #f5efe6; }
+    .result-item.selected { background: var(--oat); font-weight: 600; color: var(--text); }
+    .result-item .r-cat { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+    .result-empty { padding: 14px; text-align: center; color: var(--muted); font-size: 0.85rem; }
 
     .auto-notes-preview {
       background: #f5efe6; border: 1px solid var(--border); border-radius: 12px;
@@ -307,11 +329,11 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <h2>管理我的香水櫃</h2>
-      <p class="modal-sub">直接搜尋超過 24,000 瓶雲端總表，找不到也可以手動新增！</p>
+      <p class="modal-sub">搜尋超過 24,000 瓶公開總表，找不到的話可以提交新香水（審核通過後會公開）。</p>
 
       <div class="mode-switch">
         <button type="button" class="mode-tab active" id="tabCatalog">從總表搜尋挑選</button>
-        <button type="button" class="mode-tab" id="tabManual">找不到？手動新增</button>
+        <button type="button" class="mode-tab" id="tabManual">找不到？提交新香水</button>
       </div>
 
       <form id="catalogForm">
@@ -320,10 +342,13 @@
           <input type="search" id="catalogSearch" placeholder="例如：Aesop、Le Labo、Hwyl、Another 13..." />
         </div>
         <div class="form-group">
-          <label>2. 選擇搜尋結果</label>
-          <select id="catalogPerfumeSelect"></select>
+          <label>2. 點選搜尋結果（可上下滑動）</label>
+          <div class="result-list" id="catalogResultList">
+            <div class="result-empty">請在上方輸入關鍵字搜尋香水～</div>
+          </div>
+          <input type="hidden" id="selectedPerfumeId" required />
         </div>
-        <div class="auto-notes-preview" id="autoNotesPreview">請在上方輸入關鍵字搜尋香水～</div>
+        <div class="auto-notes-preview" id="autoNotesPreview">尚未選擇香水</div>
 
         <div class="form-group">
           <label>我的評分 (1 - 5)</label>
@@ -369,9 +394,12 @@
           <label>個人短評</label>
           <textarea id="mReview" rows="2" placeholder="記錄這瓶香水的感覺..."></textarea>
         </div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">
+          ※ 新提交的香水會先收藏在「你自己的櫃子」裡，待管理員審核通過後才會出現在公開總表。
+        </p>
         <div class="modal-actions">
           <button type="button" class="btn-cancel" id="closeModalBtn2">取消</button>
-          <button type="submit" class="btn-add">新增至總表並收藏</button>
+          <button type="submit" class="btn-add">提交審核並收藏</button>
         </div>
       </form>
     </div>
@@ -453,28 +481,22 @@
     async function fetchTotalCatalogCount() {
       const { count, error } = await sb
         .from("perfumes")
-        .select("*", { count: "exact", head: true });
+        .select("*", { count: "exact", head: true })
+        .eq("status", "approved");
       if (!error && typeof count === "number") totalCatalogCount = count;
     }
 
     async function loadMyCabinet() {
-      if (!currentUser) {
-        myCabinet = [];
-        return;
-      }
+      if (!currentUser) { myCabinet = []; return; }
       const { data, error } = await sb
         .from("user_cabinet")
         .select("id, perfume_id, rating, review, perfumes(*)")
         .eq("user_id", currentUser.id)
         .order("created_at", { ascending: false });
-      if (error) {
-        console.error("讀取個人香水櫃失敗:", error);
-        return;
-      }
+      if (error) { console.error("讀取個人香水櫃失敗:", error); return; }
       myCabinet = data || [];
     }
 
-    // 雲端搜尋＋雲端分頁（支援 24,063 筆不卡頓！）
     async function fetchCatalogPage() {
       const q = searchQuery.trim();
       const from = (currentPage - 1) * PAGE_SIZE;
@@ -482,11 +504,10 @@
 
       let query = sb
         .from("perfumes")
-        .select("*", { count: "exact" });
+        .select("*", { count: "exact" })
+        .eq("status", "approved");
 
-      if (currentCategory !== "全部") {
-        query = query.eq("category", currentCategory);
-      }
+      if (currentCategory !== "全部") query = query.eq("category", currentCategory);
       if (q) {
         const pattern = `%${q}%`;
         query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
@@ -496,10 +517,7 @@
         .order("brand", { ascending: true })
         .range(from, to);
 
-      if (error) {
-        console.error("查詢公開總表失敗:", error);
-        return { items: [], total: 0 };
-      }
+      if (error) { console.error("查詢公開總表失敗:", error); return { items: [], total: 0 }; }
       return { items: data || [], total: count || 0 };
     }
 
@@ -533,7 +551,7 @@
         if (currentPage > totalPages) currentPage = totalPages;
         const start = (currentPage - 1) * PAGE_SIZE;
         pageItems = filtered.slice(start, start + PAGE_SIZE);
-        cabinetCount.textContent = `符合 ${totalFiltered} / 收藏 ${allList.length} 瓶（雲端總表 ${totalCatalogCount} 瓶）`;
+        cabinetCount.textContent = `符合 ${totalFiltered} / 收藏 ${allList.length} 瓶（公開總表 ${totalCatalogCount} 瓶）`;
       } else {
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">搜尋雲端資料庫中...</p>`;
         const res = await fetchCatalogPage();
@@ -559,11 +577,13 @@
       pageItems.forEach(p => {
         const card = document.createElement("div");
         card.className = "flip-card";
+        const isPending = p.status === "pending";
         card.innerHTML = `
           <div class="flip-card-inner">
             <div class="flip-card-front">
               <div>
                 <span class="note-tag">${esc(p.category)}</span>
+                ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
                 <div class="perfume-brand">${esc(p.brand)}</div>
                 <div class="perfume-name">${esc(p.name)}</div>
                 <div class="rating">${p.rating ? `★ ${esc(p.rating)} / 5` : "公開總表香款"}</div>
@@ -642,7 +662,6 @@
       await renderCards();
     });
 
-    // 防抖搜尋（打字停頓 0.3 秒才查資料庫，省流量又順暢）
     let searchTimer = null;
     searchInput.addEventListener("input", () => {
       clearTimeout(searchTimer);
@@ -660,7 +679,6 @@
         window.scrollTo({ top: document.querySelector(".toolbar").offsetTop - 20, behavior: "smooth" });
       }
     });
-
     nextPageBtn.addEventListener("click", () => {
       currentPage++;
       renderCards();
@@ -697,47 +715,58 @@
       authMsg.textContent = error ? "註冊失敗：" + error.message : "註冊成功！可直接點「登入」進入你的雲端香水櫃。";
     });
 
-    // 彈窗內即時雲端搜尋
+    // 彈窗內「可滑動搜尋結果清單」
     const catalogSearch = document.getElementById("catalogSearch");
-    const perfumeSelect = document.getElementById("catalogPerfumeSelect");
+    const catalogResultList = document.getElementById("catalogResultList");
+    const selectedPerfumeId = document.getElementById("selectedPerfumeId");
     const notesPreview = document.getElementById("autoNotesPreview");
     let modalTimer = null;
 
     async function searchCatalogForModal(qText) {
       const q = (qText || "").trim();
-      let query = sb.from("perfumes").select("*").order("brand", { ascending: true }).limit(40);
+      catalogResultList.innerHTML = `<div class="result-empty">搜尋中...</div>`;
+      let query = sb
+        .from("perfumes")
+        .select("*")
+        .order("brand", { ascending: true })
+        .limit(40);
       if (q) {
         const pattern = `%${q}%`;
         query = query.or(`brand.ilike.${pattern},name.ilike.${pattern}`);
       }
       const { data, error } = await query;
       if (error) {
-        console.error("彈窗搜尋失敗:", error);
+        catalogResultList.innerHTML = `<div class="result-empty">搜尋失敗，請稍後再試</div>`;
         return;
       }
       modalSearchResults = data || [];
+      selectedPerfumeId.value = "";
+      notesPreview.innerHTML = `請點選上方任一瓶香水～`;
+
       if (modalSearchResults.length === 0) {
-        perfumeSelect.innerHTML = `<option value="">找不到符合項目</option>`;
-        notesPreview.innerHTML = `<strong>沒有符合項目</strong>，可以切換到「找不到？手動新增」喔！`;
+        catalogResultList.innerHTML = `<div class="result-empty">找不到符合項目，可以切換到「找不到？提交新香水」喔！</div>`;
         return;
       }
-      perfumeSelect.innerHTML = modalSearchResults
-        .map(p => `<option value="${esc(p.id)}">${esc(p.brand)} — ${esc(p.name)}（${esc(p.category)}）</option>`)
-        .join("");
-      updateNotesPreview();
-    }
 
-    function updateNotesPreview() {
-      const item = modalSearchResults.find(c => c.id === perfumeSelect.value);
-      if (!item) return;
-      notesPreview.innerHTML = `<strong>自動帶入香調：</strong><br>前調：${esc(item.top_note)}<br>中調：${esc(item.middle_note)}<br>後調：${esc(item.base_note)}`;
+      catalogResultList.innerHTML = "";
+      modalSearchResults.forEach(p => {
+        const item = document.createElement("div");
+        item.className = "result-item";
+        item.innerHTML = `<span>${esc(p.brand)} — ${esc(p.name)}</span><span class="r-cat">${esc(p.category)}</span>`;
+        item.addEventListener("click", () => {
+          catalogResultList.querySelectorAll(".result-item").forEach(el => el.classList.remove("selected"));
+          item.classList.add("selected");
+          selectedPerfumeId.value = p.id;
+          notesPreview.innerHTML = `<strong>已選：${esc(p.brand)} — ${esc(p.name)}</strong><br>前調：${esc(p.top_note)}<br>中調：${esc(p.middle_note)}<br>後調：${esc(p.base_note)}`;
+        });
+        catalogResultList.appendChild(item);
+      });
     }
 
     catalogSearch.addEventListener("input", () => {
       clearTimeout(modalTimer);
       modalTimer = setTimeout(() => searchCatalogForModal(catalogSearch.value), 300);
     });
-    perfumeSelect.addEventListener("change", updateNotesPreview);
 
     const modal = document.getElementById("modalBackdrop");
     const tabCatalog = document.getElementById("tabCatalog");
@@ -772,10 +801,10 @@
 
     catalogForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!perfumeSelect.value) return;
+      if (!selectedPerfumeId.value) { alert("請先從上方清單點選一瓶香水喔！"); return; }
       const { error } = await sb.from("user_cabinet").insert({
         user_id: currentUser.id,
-        perfume_id: perfumeSelect.value,
+        perfume_id: selectedPerfumeId.value,
         rating: parseFloat(document.getElementById("catalogRating").value),
         review: document.getElementById("catalogReview").value.trim()
       });
@@ -798,11 +827,13 @@
           category: document.getElementById("mCategory").value,
           top_note: notes[0]?.trim() || "—",
           middle_note: notes[1]?.trim() || "—",
-          base_note: notes[2]?.trim() || "—"
+          base_note: notes[2]?.trim() || "—",
+          status: "pending",
+          created_by: currentUser.id
         })
         .select()
         .single();
-      if (pErr) { alert("新增到總表失敗：" + pErr.message); return; }
+      if (pErr) { alert("提交失敗：" + pErr.message); return; }
       const { error: cErr } = await sb.from("user_cabinet").insert({
         user_id: currentUser.id,
         perfume_id: newPerfume.id,
@@ -810,15 +841,14 @@
         review: document.getElementById("mReview").value.trim()
       });
       if (cErr) { alert("加入個人櫃子失敗：" + cErr.message); return; }
+      alert("已先加入你的個人香水櫃（標記為待審核），待管理員審核通過後就會公開給大家搜尋！");
       manualForm.reset();
       modal.classList.remove("open");
-      await fetchTotalCatalogCount();
       await loadMyCabinet();
       currentPage = 1;
       await renderCards();
     });
 
-    // 抽籤與分類
     document.querySelectorAll(".mood-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
