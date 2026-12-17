@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SCENT ARCHIVE｜專屬香水圖鑑與今日香氛抽籤</title>
+  <title>SCENT ARCHIVE｜香水探索圖鑑與雲端香水櫃</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -28,116 +28,138 @@
       padding-bottom: 60px;
     }
 
+    /* 導覽列 */
     header {
-      max-width: 1080px; margin: 0 auto; padding: 24px 20px;
+      max-width: 1080px; margin: 0 auto; padding: 22px 20px 14px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
     .brand { font-size: 1.35rem; letter-spacing: 0.12em; font-weight: 600; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .user-badge { font-size: 0.85rem; color: var(--muted); margin-right: 4px; }
+    .user-badge { font-size: 0.84rem; color: var(--muted); }
 
     .btn-outline {
       background: transparent; color: var(--text); border: 1px solid var(--border);
-      padding: 9px 16px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.86rem; cursor: pointer; transition: all 0.2s;
     }
     .btn-outline:hover { background: var(--oat); }
 
     .btn-add {
       background: var(--text); color: #fffdf9; border: none;
-      padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; cursor: pointer; transition: transform 0.2s, opacity 0.2s;
+      padding: 9px 18px; border-radius: 999px; font-size: 0.86rem; cursor: pointer; transition: transform 0.2s, opacity 0.2s;
     }
     .btn-add:hover { opacity: 0.88; transform: translateY(-1px); }
 
-    .hero { max-width: 1080px; margin: 10px auto 32px; padding: 0 20px; }
-    .hero-card {
+    /* 主分頁切換列（未來加新功能直接擴充這裡） */
+    .nav-tabs-wrap {
+      max-width: 1080px; margin: 0 auto 24px; padding: 0 20px;
+    }
+    .nav-tabs {
+      display: inline-flex; background: var(--oat); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .nav-tab {
+      border: none; background: transparent; padding: 9px 22px; border-radius: 999px;
+      font-family: inherit; font-size: 0.92rem; color: var(--muted); cursor: pointer; transition: all 0.2s;
+    }
+    .nav-tab.active {
+      background: var(--card-bg); color: var(--text); font-weight: 600;
+      box-shadow: 0 2px 8px rgba(61, 53, 46, 0.08);
+    }
+
+    /* 探索圖鑑 Hero（主打搜尋） */
+    .explore-hero {
+      max-width: 1080px; margin: 0 auto 20px; padding: 0 20px;
+    }
+    .explore-hero-card {
       background: linear-gradient(135deg, #fffdf9 0%, #f1e9dd 100%);
-      border: 1px solid var(--border); border-radius: 24px; padding: 40px 28px;
+      border: 1px solid var(--border); border-radius: 22px; padding: 30px 24px;
       text-align: center; box-shadow: var(--shadow);
     }
-    .hero-card h1 { font-size: 1.9rem; letter-spacing: 0.08em; margin-bottom: 10px; }
-    .hero-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px; }
+    .explore-hero-card h1 { font-size: 1.65rem; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .explore-hero-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .hero-search-wrap { max-width: 640px; margin: 0 auto; }
 
-    .mood-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px; }
+    .search-input {
+      width: 100%; padding: 13px 20px; border: 1px solid var(--border); border-radius: 999px;
+      background: var(--card-bg); font-family: inherit; font-size: 0.95rem; color: var(--text);
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus { border-color: var(--wood-dark); box-shadow: 0 0 0 3px rgba(159, 133, 107, 0.14); }
+
+    /* 我的香水櫃：小工具區（抽籤收納在這裡） */
+    .cabinet-tools {
+      max-width: 1080px; margin: 0 auto 20px; padding: 0 20px;
+      display: none;
+    }
+    .tool-row {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;
+    }
+    .tool-pill {
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 16px; border-radius: 999px; font-size: 0.88rem; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(61, 53, 46, 0.05); transition: all 0.2s;
+    }
+    .tool-pill:hover, .tool-pill.active {
+      background: var(--wood-dark); color: #fff; border-color: var(--wood-dark);
+    }
+
+    .draw-panel {
+      background: linear-gradient(135deg, #fffdf9 0%, #f1e9dd 100%);
+      border: 1px solid var(--border); border-radius: 18px; padding: 22px 20px;
+      display: none; animation: fadeIn 0.25s ease;
+    }
+    .draw-panel.open { display: block; }
+    .draw-panel-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .mood-tags { display: flex; flex-wrap: wrap; gap: 8px; }
     .mood-btn {
       background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 16px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; cursor: pointer; transition: all 0.2s;
     }
     .mood-btn.active { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
-
     .btn-draw {
       background: var(--wood-dark); color: #fff; border: none;
-      padding: 13px 32px; border-radius: 999px; font-size: 1rem; letter-spacing: 0.08em;
-      cursor: pointer; box-shadow: 0 6px 16px rgba(159, 133, 107, 0.3); transition: transform 0.2s, background 0.2s;
+      padding: 9px 22px; border-radius: 999px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
     }
-    .btn-draw:hover { background: var(--text); transform: translateY(-2px); }
-
+    .btn-draw:hover { background: var(--text); }
     .draw-result {
-      margin-top: 26px; padding: 20px; background: rgba(255, 253, 249, 0.9);
-      border: 1px dashed var(--wood); border-radius: 16px; max-width: 520px;
-      margin-left: auto; margin-right: auto; display: none; animation: fadeIn 0.4s ease;
+      margin-top: 14px; padding: 14px 18px; background: rgba(255, 253, 249, 0.92);
+      border: 1px dashed var(--wood); border-radius: 12px; display: none;
     }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .draw-result h3 { font-size: 1.25rem; margin-bottom: 4px; }
-    .draw-result .brand-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 8px; }
+    .draw-result h3 { font-size: 1.1rem; margin: 2px 0; }
+    .draw-result .brand-sub { color: var(--muted); font-size: 0.82rem; }
 
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 篩選與字母列 */
     .toolbar {
-      max-width: 1080px; margin: 0 auto 14px; padding: 0 20px;
+      max-width: 1080px; margin: 0 auto 12px; padding: 0 20px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
     .filter-section { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .filter-btn {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
-      padding: 7px 16px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
+      padding: 6px 15px; border-radius: 999px; font-size: 0.86rem; cursor: pointer; transition: all 0.2s;
     }
     .filter-btn.active, .filter-btn:hover { background: var(--oat); color: var(--text); border-color: var(--wood); }
-    .count-badge { font-size: 0.88rem; color: var(--muted); }
+    .count-badge { font-size: 0.86rem; color: var(--muted); }
 
-    .search-bar-wrap { max-width: 1080px; margin: 0 auto 12px; padding: 0 20px; }
-    .search-input {
-      width: 100%; padding: 12px 18px; border: 1px solid var(--border); border-radius: 999px;
-      background: var(--card-bg); font-family: inherit; font-size: 0.94rem; color: var(--text);
-      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .search-input:focus { border-color: var(--wood-dark); box-shadow: 0 0 0 3px rgba(159, 133, 107, 0.14); }
-
-    /* A-Z 品牌字母篩選列 */
-    .alpha-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-    }
-    .alpha-bar-main {
-      max-width: 1080px;
-      margin: 0 auto 22px;
-      padding: 0 20px;
-    }
+    .alpha-bar-main { max-width: 1080px; margin: 0 auto 22px; padding: 0 20px; }
+    .alpha-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .alpha-btn {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      min-width: 28px;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      transition: all 0.15s;
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--muted);
+      min-width: 28px; height: 28px; padding: 0 8px; border-radius: 8px;
+      font-size: 0.78rem; cursor: pointer; transition: all 0.15s;
     }
     .alpha-btn:hover { background: var(--oat); color: var(--text); }
-    .alpha-btn.active {
-      background: var(--text);
-      color: #fffdf9;
-      border-color: var(--text);
-      font-weight: 600;
-    }
+    .alpha-btn.active { background: var(--text); color: #fffdf9; border-color: var(--text); font-weight: 600; }
 
+    /* 香水卡片 */
     .grid {
       max-width: 1080px; margin: 0 auto; padding: 0 20px;
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px;
     }
-
-    .flip-card { background: transparent; height: 300px; perspective: 1000px; cursor: pointer; }
+    .flip-card { background: transparent; height: 295px; perspective: 1000px; cursor: pointer; }
     .flip-card-inner {
       position: relative; width: 100%; height: 100%;
       transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); transform-style: preserve-3d;
@@ -147,29 +169,38 @@
     .flip-card-front, .flip-card-back {
       position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
       background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px;
-      padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
+      padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
     }
-    .flip-card-back { transform: rotateY(180deg); background: #faf5ee; font-size: 0.88rem; overflow-y: auto; }
+    .flip-card-back { transform: rotateY(180deg); background: #faf5ee; font-size: 0.87rem; overflow-y: auto; }
 
     .note-tag {
       display: inline-block; background: var(--oat); color: var(--text);
-      font-size: 0.78rem; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+      font-size: 0.76rem; padding: 3px 11px; border-radius: 999px; margin-bottom: 10px;
     }
     .pending-tag {
       display: inline-block; background: #f3e2d3; color: #9c5b2f;
-      font-size: 0.74rem; padding: 3px 10px; border-radius: 999px; margin-left: 6px;
+      font-size: 0.72rem; padding: 2px 9px; border-radius: 999px; margin-left: 6px;
     }
-    .perfume-brand { font-size: 0.82rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
-    .perfume-name { font-size: 1.25rem; margin: 4px 0 8px; }
-    .rating { color: #c59b6d; font-size: 0.95rem; }
+    .perfume-brand { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .perfume-name { font-size: 1.2rem; margin: 4px 0 6px; }
+    .rating { color: #c59b6d; font-size: 0.92rem; }
 
     .card-footer-row { display: flex; justify-content: space-between; align-items: center; }
     .card-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-collect {
+      background: var(--oat); color: var(--text); border: 1px solid var(--wood);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-collect:hover { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
+    .btn-collected {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; cursor: default;
+    }
     .btn-edit { background: transparent; border: none; color: var(--wood-dark); font-size: 0.8rem; cursor: pointer; }
     .btn-edit:hover { text-decoration: underline; }
     .btn-remove { background: transparent; border: none; color: #b5a79a; font-size: 0.8rem; cursor: pointer; }
     .btn-remove:hover { color: #b34f4f; text-decoration: underline; }
-    .flip-hint { font-size: 0.78rem; color: var(--muted); }
+    .flip-hint { font-size: 0.76rem; color: var(--muted); }
 
     .pyramid p { margin-bottom: 5px; }
     .pyramid strong { color: var(--wood-dark); }
@@ -187,63 +218,25 @@
     .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .page-info { font-size: 0.88rem; color: var(--muted); }
 
+    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(61, 53, 46, 0.45);
       display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
-
     .modal {
       background: var(--card-bg); border-radius: 22px; padding: 28px;
-      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
     }
     .modal h2 { margin-bottom: 6px; font-size: 1.25rem; }
     .modal-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
-
-    .mode-switch { display: flex; background: var(--oat); border-radius: 999px; padding: 4px; margin-bottom: 18px; }
-    .mode-tab {
-      flex: 1; border: none; background: transparent; padding: 8px; border-radius: 999px;
-      font-size: 0.86rem; color: var(--muted); cursor: pointer; transition: all 0.2s;
-    }
-    .mode-tab.active { background: var(--card-bg); color: var(--text); font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.84rem; margin-bottom: 4px; color: var(--muted); }
     .form-group input, .form-group select, .form-group textarea {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: #fff; font-family: inherit; font-size: 0.92rem; color: var(--text);
     }
-
-    .result-list {
-      max-height: 210px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      padding: 4px;
-    }
-    .result-item {
-      padding: 9px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.15s;
-    }
-    .result-item:hover { background: #f5efe6; }
-    .result-item.selected { background: var(--oat); font-weight: 600; color: var(--text); }
-    .result-item .r-cat { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
-    .result-empty { padding: 14px; text-align: center; color: var(--muted); font-size: 0.85rem; }
-
-    .auto-notes-preview {
-      background: #f5efe6; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; font-size: 0.84rem; margin-bottom: 12px; color: var(--text);
-    }
-
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .btn-cancel {
       background: transparent; border: 1px solid var(--border); padding: 9px 18px;
@@ -257,24 +250,53 @@
   <header>
     <div class="brand">SCENT ARCHIVE</div>
     <div class="header-actions">
-      <span class="user-badge" id="userBadge">未登入（目前瀏覽公開總表）</span>
+      <span class="user-badge" id="userBadge">未登入</span>
       <button class="btn-outline" id="authBtn">登入 / 註冊</button>
-      <button class="btn-add" id="openModalBtn">+ 加入香水</button>
+      <button class="btn-add" id="openManualBtn">+ 提交新香水</button>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-card">
-      <h1>今日香氛抽籤</h1>
-      <p id="heroSub">依今天的心情或場合，替你挑選一瓶最適合的香氣。</p>
-      <div class="mood-tags" id="moodTags">
-        <button class="mood-btn active" data-mood="全部">隨便都好</button>
-        <button class="mood-btn" data-mood="日常乾淨">日常乾淨</button>
-        <button class="mood-btn" data-mood="約會溫柔">約會溫柔</button>
-        <button class="mood-btn" data-mood="需要專注">需要專注</button>
-        <button class="mood-btn" data-mood="下雨天">下雨天</button>
+  <!-- 兩大主分頁 -->
+  <div class="nav-tabs-wrap">
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="explore">探索圖鑑</button>
+      <button class="nav-tab" data-view="cabinet">我的香水櫃</button>
+    </div>
+  </div>
+
+  <!-- 探索圖鑑主視覺（主打搜尋） -->
+  <section class="explore-hero" id="exploreHero">
+    <div class="explore-hero-card">
+      <h1>香水探索圖鑑</h1>
+      <p>搜尋品牌、香水名稱或香調，點擊卡片即可翻面看完整前中後調。</p>
+      <div class="hero-search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="搜尋 24,000+ 瓶香水（例如：Le Labo、Aesop、Diptyque、Another 13、rose）..."
+        />
       </div>
-      <button class="btn-draw" id="drawBtn">今天噴哪瓶？</button>
+    </div>
+  </section>
+
+  <!-- 我的香水櫃：小工具列（今日抽籤收在這裡！） -->
+  <section class="cabinet-tools" id="cabinetTools">
+    <div class="tool-row">
+      <button class="tool-pill" id="toggleDrawBtn">🎲 今日香氛抽籤</button>
+      <!-- 未來想加其他小工具（例如：香調統計、願望清單）可以直接加在這排 -->
+    </div>
+    <div class="draw-panel" id="drawPanel">
+      <div class="draw-panel-top">
+        <div class="mood-tags" id="moodTags">
+          <button class="mood-btn active" data-mood="全部">隨便都好</button>
+          <button class="mood-btn" data-mood="日常乾淨">日常乾淨</button>
+          <button class="mood-btn" data-mood="約會溫柔">約會溫柔</button>
+          <button class="mood-btn" data-mood="需要專注">需要專注</button>
+          <button class="mood-btn" data-mood="下雨天">下雨天</button>
+        </div>
+        <button class="btn-draw" id="drawBtn">從櫃子抽一瓶</button>
+      </div>
       <div class="draw-result" id="drawResult"></div>
     </div>
   </section>
@@ -290,16 +312,7 @@
     <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
 
-  <div class="search-bar-wrap">
-    <input
-      type="search"
-      id="searchInput"
-      class="search-input"
-      placeholder="搜尋 24,000+ 瓶香水（例如：Le Labo、Aesop、Diptyque、Another 13、rose）..."
-    />
-  </div>
-
-  <!-- 主畫面品牌 A-Z 篩選列 -->
+  <!-- 品牌 A-Z 篩選列 -->
   <div class="alpha-bar-main">
     <div class="alpha-bar" id="mainAlphaBar"></div>
   </div>
@@ -316,7 +329,7 @@
   <div class="modal-backdrop" id="authModal">
     <div class="modal" style="max-width: 400px;">
       <h2>會員登入 / 註冊</h2>
-      <p class="modal-sub">登入後就能擁有專屬的雲端香水櫃，跨裝置都會同步！</p>
+      <p class="modal-sub">登入後就能一鍵收藏香水、建立專屬的雲端香水櫃！</p>
       <form id="authForm">
         <div class="form-group">
           <label>Email</label>
@@ -338,73 +351,36 @@
     </div>
   </div>
 
-  <!-- 編輯評分與短評 Modal -->
+  <!-- 編輯 / 收藏時填寫評分短評 Modal -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal" style="max-width: 420px;">
-      <h2>編輯評分與短評</h2>
+      <h2 id="editModalHeading">編輯評分與短評</h2>
       <p class="modal-sub" id="editPerfumeTitle">—</p>
       <form id="editForm">
         <input type="hidden" id="editCabinetId" />
+        <input type="hidden" id="collectPerfumeId" />
         <div class="form-group">
           <label>我的評分 (1 - 5)</label>
-          <input type="number" id="editRating" min="1" max="5" step="0.5" required />
+          <input type="number" id="editRating" min="1" max="5" step="0.5" value="4.5" required />
         </div>
         <div class="form-group">
-          <label>個人短評</label>
+          <label>個人短評（選填）</label>
           <textarea id="editReview" rows="3" placeholder="記錄這瓶香水的感覺、適合的場合..."></textarea>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn-cancel" id="closeEditBtn">取消</button>
-          <button type="submit" class="btn-add">儲存更新</button>
+          <button type="submit" class="btn-add" id="editSubmitBtn">儲存更新</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 新增 / 選擇香水 Modal -->
-  <div class="modal-backdrop" id="modalBackdrop">
+  <!-- 提交新香水 Modal（待審核機制） -->
+  <div class="modal-backdrop" id="manualModal">
     <div class="modal">
-      <h2>管理我的香水櫃</h2>
-      <p class="modal-sub">搜尋超過 24,000 瓶公開總表，找不到的話可以提交新香水（審核通過後會公開）。</p>
-
-      <div class="mode-switch">
-        <button type="button" class="mode-tab active" id="tabCatalog">從總表搜尋挑選</button>
-        <button type="button" class="mode-tab" id="tabManual">找不到？提交新香水</button>
-      </div>
-
-      <form id="catalogForm">
-        <div class="form-group">
-          <label>1. 品牌首字母快篩（只篩選品牌）</label>
-          <div class="alpha-bar" id="modalAlphaBar"></div>
-        </div>
-        <div class="form-group">
-          <label>2. 輸入品牌或香水關鍵字（可搭配上方字母）</label>
-          <input type="search" id="catalogSearch" placeholder="例如：Aesop、Le Labo、Hwyl、Another 13..." />
-        </div>
-        <div class="form-group">
-          <label>3. 點選搜尋結果（可上下滑動）</label>
-          <div class="result-list" id="catalogResultList">
-            <div class="result-empty">請點選上方字母或輸入關鍵字搜尋～</div>
-          </div>
-          <input type="hidden" id="selectedPerfumeId" required />
-        </div>
-        <div class="auto-notes-preview" id="autoNotesPreview">尚未選擇香水</div>
-
-        <div class="form-group">
-          <label>我的評分 (1 - 5)</label>
-          <input type="number" id="catalogRating" min="1" max="5" step="0.5" value="4.5" required />
-        </div>
-        <div class="form-group">
-          <label>個人短評（選填）</label>
-          <textarea id="catalogReview" rows="2" placeholder="這瓶香給你的感覺..."></textarea>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn-cancel" id="closeModalBtn1">取消</button>
-          <button type="submit" class="btn-add">加入我的櫃子</button>
-        </div>
-      </form>
-
-      <form id="manualForm" style="display: none;">
+      <h2>提交新香水</h2>
+      <p class="modal-sub">找不到你想收藏的香水嗎？提交後會先收進你的個人櫃子，審核通過後就會公開到總表！</p>
+      <form id="manualForm">
         <div class="form-group">
           <label>品牌名稱</label>
           <input type="text" id="mBrand" required placeholder="例如：dalla、Le Labo" />
@@ -434,11 +410,8 @@
           <label>個人短評</label>
           <textarea id="mReview" rows="2" placeholder="記錄這瓶香水的感覺..."></textarea>
         </div>
-        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">
-          ※ 新提交的香水會先收藏在「你自己的櫃子」裡，待管理員審核通過後才會出現在公開總表。
-        </p>
         <div class="modal-actions">
-          <button type="button" class="btn-cancel" id="closeModalBtn2">取消</button>
+          <button type="button" class="btn-cancel" id="closeManualBtn">取消</button>
           <button type="submit" class="btn-add">提交審核並收藏</button>
         </div>
       </form>
@@ -452,14 +425,11 @@
 
     function esc(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    // 常見英文香調 → 中文自動對照表（原本就是中文的會保持不變）
+    // 常見英文香調 → 中文自動對照表
     const NOTE_DICT = {
       "bergamot": "佛手柑", "lemon": "檸檬", "orange": "甜橙", "mandarin orange": "柑橘",
       "orange blossom": "橙花", "orange leaf": "橙葉", "neroli": "橙花油", "grapefruit": "葡萄柚",
@@ -496,37 +466,31 @@
 
     function translateNotes(str) {
       if (!str || str === "—") return "—";
-      // 如果原本已經有中文字，直接保留
       if (/[\u4e00-\u9fa5]/.test(str)) return str;
-      return str
-        .split(",")
-        .map(part => {
-          const clean = part.trim().toLowerCase();
-          return NOTE_DICT[clean] || part.trim();
-        })
-        .join("、");
+      return str.split(",").map(p => NOTE_DICT[p.trim().toLowerCase()] || p.trim()).join("、");
     }
 
+    let currentView = "explore"; // "explore" 或 "cabinet"
     let currentUser = null;
     let totalCatalogCount = 0;
-    let currentCatalogPageItems = [];
-    let modalSearchResults = [];
     let myCabinet = [];
     let currentCategory = "全部";
     let currentMood = "全部";
     let searchQuery = "";
-    let mainBrandLetter = "";   // 主畫面品牌開頭字母
-    let modalBrandLetter = "";  // 彈窗品牌開頭字母
+    let mainBrandLetter = "";
     let currentPage = 1;
     const PAGE_SIZE = 12;
 
     const grid = document.getElementById("perfumeGrid");
-    const drawResult = document.getElementById("drawResult");
     const cabinetCount = document.getElementById("cabinetCount");
     const userBadge = document.getElementById("userBadge");
     const authBtn = document.getElementById("authBtn");
-    const heroSub = document.getElementById("heroSub");
     const searchInput = document.getElementById("searchInput");
+    const exploreHero = document.getElementById("exploreHero");
+    const cabinetTools = document.getElementById("cabinetTools");
+    const drawPanel = document.getElementById("drawPanel");
+    const toggleDrawBtn = document.getElementById("toggleDrawBtn");
+    const drawResult = document.getElementById("drawResult");
     const paginationBar = document.getElementById("paginationBar");
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
@@ -534,7 +498,10 @@
 
     const editModal = document.getElementById("editModal");
     const editForm = document.getElementById("editForm");
+    const editModalHeading = document.getElementById("editModalHeading");
+    const editSubmitBtn = document.getElementById("editSubmitBtn");
     const editCabinetId = document.getElementById("editCabinetId");
+    const collectPerfumeId = document.getElementById("collectPerfumeId");
     const editPerfumeTitle = document.getElementById("editPerfumeTitle");
     const editRating = document.getElementById("editRating");
     const editReview = document.getElementById("editReview");
@@ -563,9 +530,38 @@
       renderCards();
     });
 
-    buildAlphaBar(document.getElementById("modalAlphaBar"), (letter) => {
-      modalBrandLetter = letter;
-      searchCatalogForModal(document.getElementById("catalogSearch").value);
+    // 分頁切換：探索圖鑑 / 我的香水櫃
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.view;
+        if (target === "cabinet" && !currentUser) {
+          authMsg.textContent = "請先登入，才能打開你的專屬雲端香水櫃！";
+          authModal.classList.add("open");
+          return;
+        }
+        currentView = target;
+        document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        const alphaBarMain = document.querySelector(".alpha-bar-main");
+        if (currentView === "explore") {
+          exploreHero.style.display = "block";
+          cabinetTools.style.display = "none";
+          alphaBarMain.style.display = "block";
+        } else {
+          exploreHero.style.display = "none";
+          cabinetTools.style.display = "block";
+          alphaBarMain.style.display = "none";
+        }
+        currentPage = 1;
+        renderCards();
+      });
+    });
+
+    // 展開／收合「今日香氛抽籤」小工具
+    toggleDrawBtn.addEventListener("click", () => {
+      const isOpen = drawPanel.classList.toggle("open");
+      toggleDrawBtn.classList.toggle("active", isOpen);
     });
 
     async function init() {
@@ -579,7 +575,12 @@
 
     sb.auth.onAuthStateChange(async (_event, session) => {
       currentUser = session?.user || null;
-      currentPage = 1;
+      if (!currentUser && currentView === "cabinet") {
+        currentView = "explore";
+        document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.view === "explore"));
+        exploreHero.style.display = "block";
+        cabinetTools.style.display = "none";
+      }
       updateAuthUI();
       await loadMyCabinet();
       await renderCards();
@@ -589,19 +590,15 @@
       if (currentUser) {
         userBadge.textContent = currentUser.email;
         authBtn.textContent = "登出";
-        heroSub.textContent = "從你的雲端香水櫃裡，依今天的心情或場合替你挑選一瓶。";
       } else {
-        userBadge.textContent = "未登入（目前瀏覽公開總表）";
+        userBadge.textContent = "未登入";
         authBtn.textContent = "登入 / 註冊";
-        heroSub.textContent = "目前從公開香水總表抽籤，登入即可管理專屬的個人香水櫃！";
       }
     }
 
     async function fetchTotalCatalogCount() {
       const { count, error } = await sb
-        .from("perfumes")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "approved");
+        .from("perfumes").select("*", { count: "exact", head: true }).eq("status", "approved");
       if (!error && typeof count === "number") totalCatalogCount = count;
     }
 
@@ -612,8 +609,7 @@
         .select("id, perfume_id, rating, review, perfumes(*)")
         .eq("user_id", currentUser.id)
         .order("created_at", { ascending: false });
-      if (error) { console.error("讀取個人香水櫃失敗:", error); return; }
-      myCabinet = data || [];
+      if (!error) myCabinet = data || [];
     }
 
     async function fetchCatalogPage() {
@@ -621,66 +617,46 @@
       const from = (currentPage - 1) * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
 
-      let query = sb
-        .from("perfumes")
-        .select("*", { count: "exact" })
-        .eq("status", "approved");
-
+      let query = sb.from("perfumes").select("*", { count: "exact" }).eq("status", "approved");
       if (currentCategory !== "全部") query = query.eq("category", currentCategory);
       if (mainBrandLetter) query = query.ilike("brand", `${mainBrandLetter}%`);
       if (q) {
         const pattern = `%${q}%`;
         query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
       }
-
-      const { data, count, error } = await query
-        .order("brand", { ascending: true })
-        .range(from, to);
-
+      const { data, count, error } = await query.order("brand", { ascending: true }).range(from, to);
       if (error) { console.error("查詢公開總表失敗:", error); return { items: [], total: 0 }; }
       return { items: data || [], total: count || 0 };
     }
 
     function getMyDisplayList() {
-      return myCabinet
-        .filter(item => item.perfumes)
-        .map(item => ({
-          ...item.perfumes,
-          cabinet_id: item.id,
-          rating: item.rating,
-          review: item.review
-        }));
+      return myCabinet.filter(item => item.perfumes).map(item => ({
+        ...item.perfumes, cabinet_id: item.id, rating: item.rating, review: item.review
+      }));
     }
 
     async function renderCards() {
+      const myPerfumeIds = new Set(myCabinet.map(item => item.perfume_id));
       let pageItems = [];
       let totalFiltered = 0;
 
-      if (currentUser) {
+      if (currentView === "cabinet") {
         const allList = getMyDisplayList();
-        const q = searchQuery.trim().toLowerCase();
         const filtered = allList.filter(p => {
           const matchCategory = currentCategory === "全部" || p.category === currentCategory;
           if (!matchCategory) return false;
           if (mainBrandLetter && !String(p.brand).toUpperCase().startsWith(mainBrandLetter)) return false;
-          if (!q) return true;
-          const tTop = translateNotes(p.top_note);
-          const tMid = translateNotes(p.middle_note);
-          const tBase = translateNotes(p.base_note);
-          const haystack = `${p.brand} ${p.name} ${p.category} ${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""} ${tTop} ${tMid} ${tBase} ${p.review || ""}`.toLowerCase();
-          return haystack.includes(q);
+          return true;
         });
         totalFiltered = filtered.length;
         const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
         if (currentPage > totalPages) currentPage = totalPages;
-        const start = (currentPage - 1) * PAGE_SIZE;
-        pageItems = filtered.slice(start, start + PAGE_SIZE);
-        cabinetCount.textContent = `符合 ${totalFiltered} / 收藏 ${allList.length} 瓶（公開總表 ${totalCatalogCount} 瓶）`;
+        pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+        cabinetCount.textContent = `我的櫃子共 ${allList.length} 瓶（符合篩選 ${totalFiltered} 瓶）`;
       } else {
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">搜尋雲端資料庫中...</p>`;
         const res = await fetchCatalogPage();
-        pageItems = res.items.map(p => ({ ...p, rating: null, review: "" }));
-        currentCatalogPageItems = pageItems;
+        pageItems = res.items;
         totalFiltered = res.total;
         cabinetCount.textContent = `符合 ${totalFiltered} / 公開總表共 ${totalCatalogCount} 瓶`;
       }
@@ -691,9 +667,9 @@
       if (pageItems.length === 0) {
         paginationBar.style.display = "none";
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">${
-          (searchQuery.trim() || mainBrandLetter)
-            ? "找不到符合條件的香水，試試換個字母或關鍵字吧！"
-            : (currentUser ? "你的香水櫃還空空的，點右上角「+ 加入香水」搜尋挑幾瓶吧！" : "這個分類目前沒有香水。")
+          currentView === "cabinet"
+            ? "你的香水櫃目前沒有符合條件的香水，去「探索圖鑑」按「+ 收藏」吧！"
+            : "找不到符合條件的香水，試試換個字母或關鍵字吧！"
         }</p>`;
         return;
       }
@@ -702,6 +678,21 @@
         const card = document.createElement("div");
         card.className = "flip-card";
         const isPending = p.status === "pending";
+        const alreadyCollected = myPerfumeIds.has(p.id);
+
+        let footerLeftHtml = "";
+        if (currentView === "cabinet") {
+          footerLeftHtml = `
+            <div class="card-actions">
+              <button class="btn-edit" data-cid="${esc(p.cabinet_id)}">編輯</button>
+              <button class="btn-remove" data-cid="${esc(p.cabinet_id)}">移出櫃子</button>
+            </div>`;
+        } else {
+          footerLeftHtml = alreadyCollected
+            ? `<span class="btn-collected">✓ 已在櫃子</span>`
+            : `<button class="btn-collect" data-pid="${esc(p.id)}">+ 收藏</button>`;
+        }
+
         card.innerHTML = `
           <div class="flip-card-inner">
             <div class="flip-card-front">
@@ -710,16 +701,11 @@
                 ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
                 <div class="perfume-brand">${esc(p.brand)}</div>
                 <div class="perfume-name">${esc(p.name)}</div>
-                <div class="rating">${p.rating ? `★ ${esc(p.rating)} / 5` : "公開總表香款"}</div>
+                <div class="rating">${currentView === "cabinet" && p.rating ? `★ ${esc(p.rating)} / 5` : "點擊翻看香調"}</div>
               </div>
               <div class="card-footer-row">
-                ${currentUser
-                  ? `<div class="card-actions">
-                       <button class="btn-edit" data-cid="${esc(p.cabinet_id)}">編輯</button>
-                       <button class="btn-remove" data-cid="${esc(p.cabinet_id)}">移出櫃子</button>
-                     </div>`
-                  : `<span></span>`}
-                <span class="flip-hint">點擊翻面 →</span>
+                ${footerLeftHtml}
+                <span class="flip-hint">翻面 →</span>
               </div>
             </div>
             <div class="flip-card-back">
@@ -730,16 +716,45 @@
                 <p><strong>留香：</strong>${esc(p.lasting || "依個人膚質（約 4-8 小時）")}</p>
                 <p><strong>季節：</strong>${esc(p.season || "四季皆宜")}</p>
               </div>
-              <div class="review">${p.review ? `「${esc(p.review)}」` : (currentUser ? "「尚未填寫短評」" : "「登入後可收藏並撰寫專屬短評」")}</div>
+              <div class="review">${
+                currentView === "cabinet"
+                  ? (p.review ? `「${esc(p.review)}」` : "「尚未填寫短評」")
+                  : "「按正面 + 收藏即可加入你的雲端香水櫃」"
+              }</div>
             </div>
           </div>
         `;
 
+        // 探索頁：一鍵收藏
+        const collectBtn = card.querySelector(".btn-collect");
+        if (collectBtn) {
+          collectBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!currentUser) {
+              authMsg.textContent = "請先登入，才能把香水收藏進你的雲端櫃子喔！";
+              authModal.classList.add("open");
+              return;
+            }
+            editModalHeading.textContent = "收藏到我的香水櫃";
+            editSubmitBtn.textContent = "加入櫃子";
+            editCabinetId.value = "";
+            collectPerfumeId.value = p.id;
+            editPerfumeTitle.textContent = `${p.brand} — ${p.name}`;
+            editRating.value = 4.5;
+            editReview.value = "";
+            editModal.classList.add("open");
+          });
+        }
+
+        // 香水櫃：編輯
         const editBtn = card.querySelector(".btn-edit");
         if (editBtn) {
           editBtn.addEventListener("click", (e) => {
             e.stopPropagation();
+            editModalHeading.textContent = "編輯評分與短評";
+            editSubmitBtn.textContent = "儲存更新";
             editCabinetId.value = p.cabinet_id;
+            collectPerfumeId.value = "";
             editPerfumeTitle.textContent = `${p.brand} — ${p.name}`;
             editRating.value = p.rating ?? 4.5;
             editReview.value = p.review ?? "";
@@ -747,6 +762,7 @@
           });
         }
 
+        // 香水櫃：移出
         const removeBtn = card.querySelector(".btn-remove");
         if (removeBtn) {
           removeBtn.addEventListener("click", async (e) => {
@@ -771,21 +787,30 @@
       }
     }
 
+    // 儲存「編輯」或「新增收藏」
     document.getElementById("closeEditBtn").addEventListener("click", () => editModal.classList.remove("open"));
     editModal.addEventListener("click", (e) => { if (e.target === editModal) editModal.classList.remove("open"); });
 
     editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const { error } = await sb
-        .from("user_cabinet")
-        .update({ rating: parseFloat(editRating.value), review: editReview.value.trim() })
-        .eq("id", editCabinetId.value);
-      if (error) { alert("更新失敗：" + error.message); return; }
+      const rating = parseFloat(editRating.value);
+      const review = editReview.value.trim();
+
+      if (editCabinetId.value) {
+        const { error } = await sb.from("user_cabinet")
+          .update({ rating, review }).eq("id", editCabinetId.value);
+        if (error) { alert("更新失敗：" + error.message); return; }
+      } else if (collectPerfumeId.value) {
+        const { error } = await sb.from("user_cabinet")
+          .insert({ user_id: currentUser.id, perfume_id: collectPerfumeId.value, rating, review });
+        if (error) { alert("收藏失敗：" + error.message); return; }
+      }
       editModal.classList.remove("open");
       await loadMyCabinet();
       await renderCards();
     });
 
+    // 搜尋與分頁
     let searchTimer = null;
     searchInput.addEventListener("input", () => {
       clearTimeout(searchTimer);
@@ -795,7 +820,6 @@
         renderCards();
       }, 300);
     });
-
     prevPageBtn.addEventListener("click", () => {
       if (currentPage > 1) {
         currentPage--;
@@ -809,6 +833,7 @@
       window.scrollTo({ top: document.querySelector(".toolbar").offsetTop - 20, behavior: "smooth" });
     });
 
+    // 登入 / 註冊
     const authModal = document.getElementById("authModal");
     const authMsg = document.getElementById("authMsg");
     authBtn.addEventListener("click", async () => {
@@ -828,123 +853,29 @@
       if (error) authMsg.textContent = "登入失敗：" + error.message;
       else { authModal.classList.remove("open"); e.target.reset(); }
     });
-
     document.getElementById("signUpBtn").addEventListener("click", async () => {
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       if (!email || password.length < 6) { authMsg.textContent = "請填寫 Email 與至少 6 碼密碼"; return; }
       authMsg.textContent = "註冊中...";
       const { error } = await sb.auth.signUp({ email, password });
-      authMsg.textContent = error ? "註冊失敗：" + error.message : "註冊成功！可直接點「登入」進入你的雲端香水櫃。";
+      authMsg.textContent = error ? "註冊失敗：" + error.message : "註冊成功！可直接點「登入」。";
     });
 
-    // 彈窗內「A-Z 品牌篩選 ＋ 可滑動搜尋結果清單」
-    const catalogSearch = document.getElementById("catalogSearch");
-    const catalogResultList = document.getElementById("catalogResultList");
-    const selectedPerfumeId = document.getElementById("selectedPerfumeId");
-    const notesPreview = document.getElementById("autoNotesPreview");
-    let modalTimer = null;
-
-    async function searchCatalogForModal(qText) {
-      const q = (qText || "").trim();
-      catalogResultList.innerHTML = `<div class="result-empty">搜尋中...</div>`;
-      let query = sb
-        .from("perfumes")
-        .select("*")
-        .order("brand", { ascending: true })
-        .limit(60);
-
-      if (modalBrandLetter) {
-        query = query.ilike("brand", `${modalBrandLetter}%`);
-      }
-      if (q) {
-        const pattern = `%${q}%`;
-        query = query.or(`brand.ilike.${pattern},name.ilike.${pattern}`);
-      }
-
-      const { data, error } = await query;
-      if (error) {
-        catalogResultList.innerHTML = `<div class="result-empty">搜尋失敗，請稍後再試</div>`;
-        return;
-      }
-      modalSearchResults = data || [];
-      selectedPerfumeId.value = "";
-      notesPreview.innerHTML = `請點選上方任一瓶香水～`;
-
-      if (modalSearchResults.length === 0) {
-        catalogResultList.innerHTML = `<div class="result-empty">找不到符合項目，可以切換到「找不到？提交新香水」喔！</div>`;
-        return;
-      }
-
-      catalogResultList.innerHTML = "";
-      modalSearchResults.forEach(p => {
-        const item = document.createElement("div");
-        item.className = "result-item";
-        item.innerHTML = `<span>${esc(p.brand)} — ${esc(p.name)}</span><span class="r-cat">${esc(p.category)}</span>`;
-        item.addEventListener("click", () => {
-          catalogResultList.querySelectorAll(".result-item").forEach(el => el.classList.remove("selected"));
-          item.classList.add("selected");
-          selectedPerfumeId.value = p.id;
-          notesPreview.innerHTML = `<strong>已選：${esc(p.brand)} — ${esc(p.name)}</strong><br>前調：${esc(translateNotes(p.top_note))}<br>中調：${esc(translateNotes(p.middle_note))}<br>後調：${esc(translateNotes(p.base_note))}`;
-        });
-        catalogResultList.appendChild(item);
-      });
-    }
-
-    catalogSearch.addEventListener("input", () => {
-      clearTimeout(modalTimer);
-      modalTimer = setTimeout(() => searchCatalogForModal(catalogSearch.value), 300);
-    });
-
-    const modal = document.getElementById("modalBackdrop");
-    const tabCatalog = document.getElementById("tabCatalog");
-    const tabManual = document.getElementById("tabManual");
-    const catalogForm = document.getElementById("catalogForm");
-    const manualForm = document.getElementById("manualForm");
-
-    document.getElementById("openModalBtn").addEventListener("click", () => {
+    // 提交新香水（待審核）
+    const manualModal = document.getElementById("manualModal");
+    document.getElementById("openManualBtn").addEventListener("click", () => {
       if (!currentUser) {
-        authMsg.textContent = "請先登入，才能把香水收藏進自己的雲端櫃子喔！";
+        authMsg.textContent = "請先登入，才能提交新香水喔！";
         authModal.classList.add("open");
         return;
       }
-      catalogSearch.value = "";
-      searchCatalogForModal("");
-      modal.classList.add("open");
+      manualModal.classList.add("open");
     });
+    document.getElementById("closeManualBtn").addEventListener("click", () => manualModal.classList.remove("open"));
+    manualModal.addEventListener("click", (e) => { if (e.target === manualModal) manualModal.classList.remove("open"); });
 
-    [document.getElementById("closeModalBtn1"), document.getElementById("closeModalBtn2")].forEach(btn => {
-      btn.addEventListener("click", () => modal.classList.remove("open"));
-    });
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
-
-    tabCatalog.addEventListener("click", () => {
-      tabCatalog.classList.add("active"); tabManual.classList.remove("active");
-      catalogForm.style.display = "block"; manualForm.style.display = "none";
-    });
-    tabManual.addEventListener("click", () => {
-      tabManual.classList.add("active"); tabCatalog.classList.remove("active");
-      manualForm.style.display = "block"; catalogForm.style.display = "none";
-    });
-
-    catalogForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!selectedPerfumeId.value) { alert("請先從上方清單點選一瓶香水喔！"); return; }
-      const { error } = await sb.from("user_cabinet").insert({
-        user_id: currentUser.id,
-        perfume_id: selectedPerfumeId.value,
-        rating: parseFloat(document.getElementById("catalogRating").value),
-        review: document.getElementById("catalogReview").value.trim()
-      });
-      if (error) { alert("加入失敗：" + error.message); return; }
-      catalogForm.reset();
-      modal.classList.remove("open");
-      await loadMyCabinet();
-      currentPage = 1;
-      await renderCards();
-    });
-
-    manualForm.addEventListener("submit", async (e) => {
+    document.getElementById("manualForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const notes = document.getElementById("mNotes").value.split("/");
       const { data: newPerfume, error: pErr } = await sb
@@ -959,24 +890,21 @@
           status: "pending",
           created_by: currentUser.id
         })
-        .select()
-        .single();
+        .select().single();
       if (pErr) { alert("提交失敗：" + pErr.message); return; }
-      const { error: cErr } = await sb.from("user_cabinet").insert({
-        user_id: currentUser.id,
-        perfume_id: newPerfume.id,
+      await sb.from("user_cabinet").insert({
+        user_id: currentUser.id, perfume_id: newPerfume.id,
         rating: parseFloat(document.getElementById("mRating").value),
         review: document.getElementById("mReview").value.trim()
       });
-      if (cErr) { alert("加入個人櫃子失敗：" + cErr.message); return; }
-      alert("已先加入你的個人香水櫃（標記為待審核），待管理員審核通過後就會公開給大家搜尋！");
-      manualForm.reset();
-      modal.classList.remove("open");
+      alert("已先收進你的個人香水櫃（待審核），管理員審核通過後就會公開到探索圖鑑！");
+      e.target.reset();
+      manualModal.classList.remove("open");
       await loadMyCabinet();
-      currentPage = 1;
       await renderCards();
     });
 
+    // 今日香氛抽籤（只抽自己櫃子裡的）
     document.querySelectorAll(".mood-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
@@ -984,16 +912,19 @@
         currentMood = btn.dataset.mood;
       });
     });
-
     document.getElementById("drawBtn").addEventListener("click", () => {
-      const pool = currentUser ? getMyDisplayList() : currentCatalogPageItems;
-      if (!pool.length) return;
+      const pool = getMyDisplayList();
+      if (!pool.length) {
+        drawResult.style.display = "block";
+        drawResult.innerHTML = `<p style="color:var(--muted);">你的櫃子還空空的，先去「探索圖鑑」收藏幾瓶再來抽吧！</p>`;
+        return;
+      }
       const pick = pool[Math.floor(Math.random() * pool.length)];
       drawResult.style.display = "block";
       drawResult.innerHTML = `
         <div class="brand-sub">${esc(pick.brand)}・${esc(pick.category)}</div>
         <h3>今天就噴「${esc(pick.name)}」吧！</h3>
-        <p style="margin-bottom:0;">${esc(pick.review || "願這份香氣陪你度過舒服的一天。")}</p>
+        <p style="margin-bottom:0; font-size:0.88rem;">${esc(pick.review || "願這份香氣陪你度過舒服的一天。")}</p>
       `;
     });
 
