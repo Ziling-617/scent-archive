@@ -71,9 +71,7 @@
       transition: all 0.2s;
     }
 
-    .btn-outline:hover {
-      background: var(--oat);
-    }
+    .btn-outline:hover { background: var(--oat); }
 
     .btn-add {
       background: var(--text);
@@ -94,7 +92,7 @@
     /* Hero 今日香氛抽籤區 */
     .hero {
       max-width: 1080px;
-      margin: 10px auto 36px;
+      margin: 10px auto 32px;
       padding: 0 20px;
     }
 
@@ -183,10 +181,10 @@
     .draw-result h3 { font-size: 1.25rem; margin-bottom: 4px; }
     .draw-result .brand-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 8px; }
 
-    /* 篩選與統計列 */
+    /* 篩選、搜尋與統計列 */
     .toolbar {
       max-width: 1080px;
-      margin: 0 auto 24px;
+      margin: 0 auto 14px;
       padding: 0 20px;
       display: flex;
       flex-wrap: wrap;
@@ -215,6 +213,30 @@
     }
 
     .count-badge { font-size: 0.88rem; color: var(--muted); }
+
+    .search-bar-wrap {
+      max-width: 1080px;
+      margin: 0 auto 24px;
+      padding: 0 20px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card-bg);
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--wood-dark);
+      box-shadow: 0 0 0 3px rgba(159, 133, 107, 0.14);
+    }
 
     /* 香水卡片網格與 3D 翻牌 */
     .grid {
@@ -293,6 +315,43 @@
     .pyramid p { margin-bottom: 5px; }
     .pyramid strong { color: var(--wood-dark); }
     .review { font-style: italic; color: var(--text); border-top: 1px solid var(--border); padding-top: 10px; }
+
+    /* 分頁列 */
+    .pagination {
+      max-width: 1080px;
+      margin: 32px auto 0;
+      padding: 0 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .page-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background: var(--oat);
+      border-color: var(--wood);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
 
     /* 彈窗 Modal */
     .modal-backdrop {
@@ -428,7 +487,24 @@
     <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
 
+  <!-- 關鍵字搜尋框 -->
+  <div class="search-bar-wrap">
+    <input
+      type="search"
+      id="searchInput"
+      class="search-input"
+      placeholder="搜尋品牌、香水名稱、或香調（例如：Diptyque、Libre、玫瑰、雪松）..."
+    />
+  </div>
+
   <main class="grid" id="perfumeGrid"></main>
+
+  <!-- 分頁控制列 -->
+  <div class="pagination" id="paginationBar" style="display: none;">
+    <button class="page-btn" id="prevPageBtn">← 上一頁</button>
+    <span class="page-info" id="pageInfo">第 1 / 1 頁</span>
+    <button class="page-btn" id="nextPageBtn">下一頁 →</button>
+  </div>
 
   <!-- 登入 / 註冊 Modal -->
   <div class="modal-backdrop" id="authModal">
@@ -469,6 +545,10 @@
 
       <!-- 模式一：從總表挑選 -->
       <form id="catalogForm">
+        <div class="form-group">
+          <label>快速篩選（輸入品牌或香水名關鍵字）</label>
+          <input type="search" id="catalogSearch" placeholder="例如：Diptyque、Dior、Orphéon..." />
+        </div>
         <div class="form-group">
           <label>1. 選擇品牌</label>
           <select id="catalogBrandSelect"></select>
@@ -540,11 +620,24 @@
     const SUPABASE_KEY = "sb_publishable_vKXQNwFTZmnQ9ABLBE9nvw_tzWWa2ws";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // 基礎 XSS 文字跳脫函式（保護畫面不被惡意 HTML/script 注入）
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     let currentUser = null;
     let catalog = [];       // 雲端公開香水總表 (perfumes)
     let myCabinet = [];     // 使用者個人收藏 (user_cabinet)
     let currentCategory = "全部";
     let currentMood = "全部";
+    let searchQuery = "";
+    let currentPage = 1;
+    const PAGE_SIZE = 12;   // 每頁顯示 12 瓶
 
     const grid = document.getElementById("perfumeGrid");
     const drawResult = document.getElementById("drawResult");
@@ -552,6 +645,11 @@
     const userBadge = document.getElementById("userBadge");
     const authBtn = document.getElementById("authBtn");
     const heroSub = document.getElementById("heroSub");
+    const searchInput = document.getElementById("searchInput");
+    const paginationBar = document.getElementById("paginationBar");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const pageInfo = document.getElementById("pageInfo");
 
     // ==============================
     // 2. 初始化：讀取登入狀態與雲端資料
@@ -567,6 +665,7 @@
 
     sb.auth.onAuthStateChange(async (_event, session) => {
       currentUser = session?.user || null;
+      currentPage = 1;
       updateAuthUI();
       await loadMyCabinet();
       renderCards();
@@ -591,7 +690,7 @@
         .order("brand", { ascending: true });
       if (error) {
         console.error("讀取總表失敗:", error);
-        cabinetCount.textContent = "載入失敗，請確認 Supabase 資料表已建立";
+        cabinetCount.textContent = "載入失敗，請確認 Supabase 權限設定";
         return;
       }
       catalog = data || [];
@@ -630,50 +729,65 @@
 
     function renderCards() {
       const allList = getDisplayList();
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = allList.filter(p => {
+        const matchCategory = currentCategory === "全部" || p.category === currentCategory;
+        if (!matchCategory) return false;
+        if (!q) return true;
+        const haystack = `${p.brand} ${p.name} ${p.category} ${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""} ${p.review || ""}`.toLowerCase();
+        return haystack.includes(q);
+      });
+
       if (currentUser) {
-        cabinetCount.textContent = `我的收藏 ${allList.length} 瓶（雲端總表共 ${catalog.length} 瓶）`;
+        cabinetCount.textContent = `符合 ${filtered.length} / 收藏 ${allList.length} 瓶（總表 ${catalog.length} 瓶）`;
       } else {
-        cabinetCount.textContent = `公開總表共 ${catalog.length} 瓶（登入後可建立專屬香水櫃）`;
+        cabinetCount.textContent = `符合 ${filtered.length} / 公開總表共 ${catalog.length} 瓶`;
       }
 
-      const filtered = allList.filter(p =>
-        currentCategory === "全部" || p.category === currentCategory
-      );
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
 
       grid.innerHTML = "";
-      if (filtered.length === 0) {
+      if (pageItems.length === 0) {
+        paginationBar.style.display = "none";
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">${
-          currentUser ? "你的香水櫃還空空的，點右上角「+ 加入香水」挑幾瓶吧！" : "這個分類目前沒有香水。"
+          q
+            ? "找不到符合這個關鍵字的香水，試試別的字吧！"
+            : (currentUser ? "你的香水櫃還空空的，點右上角「+ 加入香水」挑幾瓶吧！" : "這個分類目前沒有香水。")
         }</p>`;
         return;
       }
 
-      filtered.forEach(p => {
+      pageItems.forEach(p => {
         const card = document.createElement("div");
         card.className = "flip-card";
         card.innerHTML = `
           <div class="flip-card-inner">
             <div class="flip-card-front">
               <div>
-                <span class="note-tag">${p.category}</span>
-                <div class="perfume-brand">${p.brand}</div>
-                <div class="perfume-name">${p.name}</div>
-                <div class="rating">${p.rating ? `★ ${p.rating} / 5` : "公開總表香款"}</div>
+                <span class="note-tag">${esc(p.category)}</span>
+                <div class="perfume-brand">${esc(p.brand)}</div>
+                <div class="perfume-name">${esc(p.name)}</div>
+                <div class="rating">${p.rating ? `★ ${esc(p.rating)} / 5` : "公開總表香款"}</div>
               </div>
               <div class="card-footer-row">
-                ${currentUser ? `<button class="btn-remove" data-cid="${p.cabinet_id}">移出櫃子</button>` : `<span></span>`}
+                ${currentUser ? `<button class="btn-remove" data-cid="${esc(p.cabinet_id)}">移出櫃子</button>` : `<span></span>`}
                 <span class="flip-hint">點擊翻面 →</span>
               </div>
             </div>
             <div class="flip-card-back">
               <div class="pyramid">
-                <p><strong>前調：</strong>${p.top_note || "—"}</p>
-                <p><strong>中調：</strong>${p.middle_note || "—"}</p>
-                <p><strong>後調：</strong>${p.base_note || "—"}</p>
-                <p><strong>留香：</strong>${p.lasting || "約 4-6 小時"}</p>
-                <p><strong>季節：</strong>${p.season || "四季皆宜"}</p>
+                <p><strong>前調：</strong>${esc(p.top_note || "—")}</p>
+                <p><strong>中調：</strong>${esc(p.middle_note || "—")}</p>
+                <p><strong>後調：</strong>${esc(p.base_note || "—")}</p>
+                <p><strong>留香：</strong>${esc(p.lasting || "約 4-6 小時")}</p>
+                <p><strong>季節：</strong>${esc(p.season || "四季皆宜")}</p>
               </div>
-              <div class="review">${p.review ? `「${p.review}」` : (currentUser ? "「尚未填寫短評」" : "「登入後可收藏並撰寫專屬短評」")}</div>
+              <div class="review">${p.review ? `「${esc(p.review)}」` : (currentUser ? "「尚未填寫短評」" : "「登入後可收藏並撰寫專屬短評」")}</div>
             </div>
           </div>
         `;
@@ -690,7 +804,38 @@
         card.addEventListener("click", () => card.classList.toggle("flipped"));
         grid.appendChild(card);
       });
+
+      // 更新分頁按鈕
+      if (totalPages > 1) {
+        paginationBar.style.display = "flex";
+        pageInfo.textContent = `第 ${currentPage} / ${totalPages} 頁（共 ${filtered.length} 瓶）`;
+        prevPageBtn.disabled = currentPage <= 1;
+        nextPageBtn.disabled = currentPage >= totalPages;
+      } else {
+        paginationBar.style.display = "none";
+      }
     }
+
+    // 搜尋與分頁事件
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      currentPage = 1;
+      renderCards();
+    });
+
+    prevPageBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCards();
+        window.scrollTo({ top: document.querySelector(".toolbar").offsetTop - 20, behavior: "smooth" });
+      }
+    });
+
+    nextPageBtn.addEventListener("click", () => {
+      currentPage++;
+      renderCards();
+      window.scrollTo({ top: document.querySelector(".toolbar").offsetTop - 20, behavior: "smooth" });
+    });
 
     // ==============================
     // 3. 登入 / 註冊邏輯
@@ -710,7 +855,6 @@
     document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
     authModal.addEventListener("click", (e) => { if (e.target === authModal) authModal.classList.remove("open"); });
 
-    // 登入
     document.getElementById("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("authEmail").value.trim();
@@ -725,7 +869,6 @@
       }
     });
 
-    // 註冊
     document.getElementById("signUpBtn").addEventListener("click", async () => {
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
@@ -738,35 +881,53 @@
       if (error) {
         authMsg.textContent = "註冊失敗：" + error.message;
       } else {
-        authMsg.textContent = "註冊成功！若系統有寄送驗證信，請先到信箱點擊確認連結後再登入。";
+        authMsg.textContent = "註冊成功！可直接點「登入」進入你的雲端香水櫃。";
       }
     });
 
     // ==============================
-    // 4. 品牌 → 香水 連動選單與新增
+    // 4. 品牌 → 香水 連動選單（含彈窗內快搜）
     // ==============================
+    const catalogSearch = document.getElementById("catalogSearch");
     const brandSelect = document.getElementById("catalogBrandSelect");
     const perfumeSelect = document.getElementById("catalogPerfumeSelect");
     const notesPreview = document.getElementById("autoNotesPreview");
 
+    function getFilteredCatalogForModal() {
+      const q = (catalogSearch.value || "").trim().toLowerCase();
+      if (!q) return catalog;
+      return catalog.filter(c =>
+        c.brand.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
+      );
+    }
+
     function populateBrands() {
-      const brands = [...new Set(catalog.map(c => c.brand))].sort();
-      brandSelect.innerHTML = brands.map(b => `<option value="${b}">${b}</option>`).join("");
+      const source = getFilteredCatalogForModal();
+      const brands = [...new Set(source.map(c => c.brand))].sort();
+      if (brands.length === 0) {
+        brandSelect.innerHTML = `<option value="">找不到符合的品牌</option>`;
+        perfumeSelect.innerHTML = `<option value="">請換個關鍵字或改用手動新增</option>`;
+        notesPreview.innerHTML = `<strong>沒有符合項目</strong>，可以切換到「找不到？手動新增」喔！`;
+        return;
+      }
+      brandSelect.innerHTML = brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
       populatePerfumesByBrand(brandSelect.value);
     }
 
     function populatePerfumesByBrand(brand) {
-      const list = catalog.filter(c => c.brand === brand);
-      perfumeSelect.innerHTML = list.map(p => `<option value="${p.id}">${p.name}（${p.category}）</option>`).join("");
+      const source = getFilteredCatalogForModal();
+      const list = source.filter(c => c.brand === brand);
+      perfumeSelect.innerHTML = list.map(p => `<option value="${esc(p.id)}">${esc(p.name)}（${esc(p.category)}）</option>`).join("");
       updateNotesPreview();
     }
 
     function updateNotesPreview() {
       const item = catalog.find(c => c.id === perfumeSelect.value);
       if (!item) return;
-      notesPreview.innerHTML = `<strong>自動帶入香調：</strong><br>前調：${item.top_note} ／ 中調：${item.middle_note} ／ 後調：${item.base_note}`;
+      notesPreview.innerHTML = `<strong>自動帶入香調：</strong><br>前調：${esc(item.top_note)} ／ 中調：${esc(item.middle_note)} ／ 後調：${esc(item.base_note)}`;
     }
 
+    catalogSearch.addEventListener("input", populateBrands);
     brandSelect.addEventListener("change", () => populatePerfumesByBrand(brandSelect.value));
     perfumeSelect.addEventListener("change", updateNotesPreview);
 
@@ -782,6 +943,7 @@
         authModal.classList.add("open");
         return;
       }
+      catalogSearch.value = "";
       populateBrands();
       modal.classList.add("open");
     });
@@ -805,10 +967,10 @@
       catalogForm.style.display = "none";
     });
 
-    // 從總表加入自己的雲端櫃子
     catalogForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const perfumeId = perfumeSelect.value;
+      if (!perfumeId) return;
       const rating = parseFloat(document.getElementById("catalogRating").value);
       const review = document.getElementById("catalogReview").value.trim();
 
@@ -826,10 +988,10 @@
       catalogForm.reset();
       modal.classList.remove("open");
       await loadMyCabinet();
+      currentPage = 1;
       renderCards();
     });
 
-    // 手動新增至雲端總表 + 加入自己的櫃子
     manualForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const notes = document.getElementById("mNotes").value.split("/");
@@ -867,6 +1029,7 @@
       modal.classList.remove("open");
       await loadCatalog();
       await loadMyCabinet();
+      currentPage = 1;
       renderCards();
     });
 
@@ -892,9 +1055,9 @@
 
       drawResult.style.display = "block";
       drawResult.innerHTML = `
-        <div class="brand-sub">${pick.brand}・${pick.category}</div>
-        <h3>今天就噴「${pick.name}」吧！</h3>
-        <p style="margin-bottom:0;">${pick.review || "願這份香氣陪你度過舒服的一天。"}</p>
+        <div class="brand-sub">${esc(pick.brand)}・${esc(pick.category)}</div>
+        <h3>今天就噴「${esc(pick.name)}」吧！</h3>
+        <p style="margin-bottom:0;">${esc(pick.review || "願這份香氣陪你度過舒服的一天。")}</p>
       `;
     });
 
@@ -903,6 +1066,7 @@
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentCategory = btn.dataset.category;
+        currentPage = 1;
         renderCards();
       });
     });
