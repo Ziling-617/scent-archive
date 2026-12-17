@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SCENT ARCHIVE｜專屬香水圖鑑與今日香氛抽籤</title>
-  <!-- 引入 Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -29,7 +28,6 @@
       padding-bottom: 60px;
     }
 
-    /* 導覽列 */
     header {
       max-width: 1080px;
       margin: 0 auto;
@@ -41,422 +39,164 @@
       gap: 12px;
     }
 
-    .brand {
-      font-size: 1.35rem;
-      letter-spacing: 0.12em;
-      font-weight: 600;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .user-badge {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-right: 4px;
-    }
+    .brand { font-size: 1.35rem; letter-spacing: 0.12em; font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-badge { font-size: 0.85rem; color: var(--muted); margin-right: 4px; }
 
     .btn-outline {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
     }
-
     .btn-outline:hover { background: var(--oat); }
 
     .btn-add {
-      background: var(--text);
-      color: #fffdf9;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: transform 0.2s, opacity 0.2s;
+      background: var(--text); color: #fffdf9; border: none;
+      padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; cursor: pointer; transition: transform 0.2s, opacity 0.2s;
     }
+    .btn-add:hover { opacity: 0.88; transform: translateY(-1px); }
 
-    .btn-add:hover {
-      opacity: 0.88;
-      transform: translateY(-1px);
-    }
-
-    /* Hero 今日香氛抽籤區 */
-    .hero {
-      max-width: 1080px;
-      margin: 10px auto 32px;
-      padding: 0 20px;
-    }
-
+    .hero { max-width: 1080px; margin: 10px auto 32px; padding: 0 20px; }
     .hero-card {
       background: linear-gradient(135deg, #fffdf9 0%, #f1e9dd 100%);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 40px 28px;
-      text-align: center;
-      box-shadow: var(--shadow);
+      border: 1px solid var(--border); border-radius: 24px; padding: 40px 28px;
+      text-align: center; box-shadow: var(--shadow);
     }
+    .hero-card h1 { font-size: 1.9rem; letter-spacing: 0.08em; margin-bottom: 10px; }
+    .hero-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px; }
 
-    .hero-card h1 {
-      font-size: 1.9rem;
-      letter-spacing: 0.08em;
-      margin-bottom: 10px;
-    }
-
-    .hero-card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 22px;
-    }
-
-    .mood-tags {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
+    .mood-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px; }
     .mood-btn {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 16px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
     }
-
-    .mood-btn.active {
-      background: var(--wood-dark);
-      color: #fff;
-      border-color: var(--wood-dark);
-    }
+    .mood-btn.active { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
 
     .btn-draw {
-      background: var(--wood-dark);
-      color: #fff;
-      border: none;
-      padding: 13px 32px;
-      border-radius: 999px;
-      font-size: 1rem;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(159, 133, 107, 0.3);
-      transition: transform 0.2s, background 0.2s;
+      background: var(--wood-dark); color: #fff; border: none;
+      padding: 13px 32px; border-radius: 999px; font-size: 1rem; letter-spacing: 0.08em;
+      cursor: pointer; box-shadow: 0 6px 16px rgba(159, 133, 107, 0.3); transition: transform 0.2s, background 0.2s;
     }
-
-    .btn-draw:hover {
-      background: var(--text);
-      transform: translateY(-2px);
-    }
+    .btn-draw:hover { background: var(--text); transform: translateY(-2px); }
 
     .draw-result {
-      margin-top: 26px;
-      padding: 20px;
-      background: rgba(255, 253, 249, 0.9);
-      border: 1px dashed var(--wood);
-      border-radius: 16px;
-      max-width: 520px;
-      margin-left: auto;
-      margin-right: auto;
-      display: none;
-      animation: fadeIn 0.4s ease;
+      margin-top: 26px; padding: 20px; background: rgba(255, 253, 249, 0.9);
+      border: 1px dashed var(--wood); border-radius: 16px; max-width: 520px;
+      margin-left: auto; margin-right: auto; display: none; animation: fadeIn 0.4s ease;
     }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .draw-result h3 { font-size: 1.25rem; margin-bottom: 4px; }
     .draw-result .brand-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 8px; }
 
-    /* 篩選、搜尋與統計列 */
     .toolbar {
-      max-width: 1080px;
-      margin: 0 auto 14px;
-      padding: 0 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      max-width: 1080px; margin: 0 auto 14px; padding: 0 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
-
     .filter-section { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
     .filter-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 16px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
     }
-
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--oat);
-      color: var(--text);
-      border-color: var(--wood);
-    }
-
+    .filter-btn.active, .filter-btn:hover { background: var(--oat); color: var(--text); border-color: var(--wood); }
     .count-badge { font-size: 0.88rem; color: var(--muted); }
 
-    .search-bar-wrap {
-      max-width: 1080px;
-      margin: 0 auto 24px;
-      padding: 0 20px;
-    }
-
+    .search-bar-wrap { max-width: 1080px; margin: 0 auto 24px; padding: 0 20px; }
     .search-input {
-      width: 100%;
-      padding: 12px 18px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--card-bg);
-      font-family: inherit;
-      font-size: 0.94rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%; padding: 12px 18px; border: 1px solid var(--border); border-radius: 999px;
+      background: var(--card-bg); font-family: inherit; font-size: 0.94rem; color: var(--text);
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
     }
+    .search-input:focus { border-color: var(--wood-dark); box-shadow: 0 0 0 3px rgba(159, 133, 107, 0.14); }
 
-    .search-input:focus {
-      border-color: var(--wood-dark);
-      box-shadow: 0 0 0 3px rgba(159, 133, 107, 0.14);
-    }
-
-    /* 香水卡片網格與 3D 翻牌 */
     .grid {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 24px;
+      max-width: 1080px; margin: 0 auto; padding: 0 20px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;
     }
 
-    .flip-card {
-      background: transparent;
-      height: 300px;
-      perspective: 1000px;
-      cursor: pointer;
-    }
-
+    .flip-card { background: transparent; height: 300px; perspective: 1000px; cursor: pointer; }
     .flip-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-      transform-style: preserve-3d;
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); transform-style: preserve-3d;
     }
-
     .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
 
     .flip-card-front, .flip-card-back {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px;
+      padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
     }
-
-    .flip-card-back {
-      transform: rotateY(180deg);
-      background: #faf5ee;
-      font-size: 0.88rem;
-    }
+    .flip-card-back { transform: rotateY(180deg); background: #faf5ee; font-size: 0.88rem; overflow-y: auto; }
 
     .note-tag {
-      display: inline-block;
-      background: var(--oat);
-      color: var(--text);
-      font-size: 0.78rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+      display: inline-block; background: var(--oat); color: var(--text);
+      font-size: 0.78rem; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
     }
-
     .perfume-brand { font-size: 0.82rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
     .perfume-name { font-size: 1.25rem; margin: 4px 0 8px; }
     .rating { color: #c59b6d; font-size: 0.95rem; }
 
     .card-footer-row { display: flex; justify-content: space-between; align-items: center; }
     .card-actions { display: flex; align-items: center; gap: 10px; }
-
-    .btn-edit {
-      background: transparent;
-      border: none;
-      color: var(--wood-dark);
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
+    .btn-edit { background: transparent; border: none; color: var(--wood-dark); font-size: 0.8rem; cursor: pointer; }
     .btn-edit:hover { text-decoration: underline; }
-
-    .btn-remove {
-      background: transparent;
-      border: none;
-      color: #b5a79a;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
+    .btn-remove { background: transparent; border: none; color: #b5a79a; font-size: 0.8rem; cursor: pointer; }
     .btn-remove:hover { color: #b34f4f; text-decoration: underline; }
     .flip-hint { font-size: 0.78rem; color: var(--muted); }
 
     .pyramid p { margin-bottom: 5px; }
     .pyramid strong { color: var(--wood-dark); }
-    .review { font-style: italic; color: var(--text); border-top: 1px solid var(--border); padding-top: 10px; }
+    .review { font-style: italic; color: var(--text); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 8px; }
 
-    /* 分頁列 */
     .pagination {
-      max-width: 1080px;
-      margin: 32px auto 0;
-      padding: 0 20px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 14px;
+      max-width: 1080px; margin: 32px auto 0; padding: 0 20px;
+      display: flex; justify-content: center; align-items: center; gap: 14px;
     }
-
     .page-btn {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 18px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
     }
+    .page-btn:hover:not(:disabled) { background: var(--oat); border-color: var(--wood); }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .page-info { font-size: 0.88rem; color: var(--muted); }
 
-    .page-btn:hover:not(:disabled) {
-      background: var(--oat);
-      border-color: var(--wood);
-    }
-
-    .page-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .page-info {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    /* 彈窗 Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(61, 53, 46, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
+      position: fixed; inset: 0; background: rgba(61, 53, 46, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
     }
-
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: var(--card-bg);
-      border-radius: 22px;
-      padding: 28px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
+      background: var(--card-bg); border-radius: 22px; padding: 28px;
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
     }
-
     .modal h2 { margin-bottom: 6px; font-size: 1.25rem; }
     .modal-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
 
-    .mode-switch {
-      display: flex;
-      background: var(--oat);
-      border-radius: 999px;
-      padding: 4px;
-      margin-bottom: 18px;
-    }
-
+    .mode-switch { display: flex; background: var(--oat); border-radius: 999px; padding: 4px; margin-bottom: 18px; }
     .mode-tab {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 8px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s;
+      flex: 1; border: none; background: transparent; padding: 8px; border-radius: 999px;
+      font-size: 0.86rem; color: var(--muted); cursor: pointer; transition: all 0.2s;
     }
-
-    .mode-tab.active {
-      background: var(--card-bg);
-      color: var(--text);
-      font-weight: 600;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    }
+    .mode-tab.active { background: var(--card-bg); color: var(--text); font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.84rem; margin-bottom: 4px; color: var(--muted); }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      font-family: inherit;
-      font-size: 0.92rem;
-      color: var(--text);
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; font-family: inherit; font-size: 0.92rem; color: var(--text);
     }
 
     .auto-notes-preview {
-      background: #f5efe6;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.84rem;
-      margin-bottom: 12px;
-      color: var(--text);
+      background: #f5efe6; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-size: 0.84rem; margin-bottom: 12px; color: var(--text);
     }
 
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .btn-cancel {
-      background: transparent;
-      border: 1px solid var(--border);
-      padding: 9px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      color: var(--muted);
+      background: transparent; border: 1px solid var(--border); padding: 9px 18px;
+      border-radius: 999px; cursor: pointer; color: var(--muted);
     }
-
-    .auth-msg {
-      font-size: 0.85rem;
-      margin-top: 10px;
-      color: var(--wood-dark);
-      min-height: 20px;
-    }
+    .auth-msg { font-size: 0.85rem; margin-top: 10px; color: var(--wood-dark); min-height: 20px; }
   </style>
 </head>
 <body>
@@ -497,19 +237,17 @@
     <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
 
-  <!-- 關鍵字搜尋框 -->
   <div class="search-bar-wrap">
     <input
       type="search"
       id="searchInput"
       class="search-input"
-      placeholder="搜尋品牌、香水名稱、或香調（例如：Diptyque、Libre、玫瑰、雪松）..."
+      placeholder="搜尋 24,000+ 瓶香水（例如：Le Labo、Aesop、Diptyque、Another 13、rose）..."
     />
   </div>
 
   <main class="grid" id="perfumeGrid"></main>
 
-  <!-- 分頁控制列 -->
   <div class="pagination" id="paginationBar" style="display: none;">
     <button class="page-btn" id="prevPageBtn">← 上一頁</button>
     <span class="page-info" id="pageInfo">第 1 / 1 頁</span>
@@ -569,28 +307,23 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <h2>管理我的香水櫃</h2>
-      <p class="modal-sub">直接從雲端總表挑選，找不到也可以手動新增給大家用！</p>
+      <p class="modal-sub">直接搜尋超過 24,000 瓶雲端總表，找不到也可以手動新增！</p>
 
       <div class="mode-switch">
-        <button type="button" class="mode-tab active" id="tabCatalog">從總表挑選</button>
+        <button type="button" class="mode-tab active" id="tabCatalog">從總表搜尋挑選</button>
         <button type="button" class="mode-tab" id="tabManual">找不到？手動新增</button>
       </div>
 
-      <!-- 模式一：從總表挑選 -->
       <form id="catalogForm">
         <div class="form-group">
-          <label>快速篩選（輸入品牌或香水名關鍵字）</label>
-          <input type="search" id="catalogSearch" placeholder="例如：Diptyque、Dior、Orphéon..." />
+          <label>1. 輸入品牌或香水關鍵字（即時搜尋雲端總表）</label>
+          <input type="search" id="catalogSearch" placeholder="例如：Aesop、Le Labo、Hwyl、Another 13..." />
         </div>
         <div class="form-group">
-          <label>1. 選擇品牌</label>
-          <select id="catalogBrandSelect"></select>
-        </div>
-        <div class="form-group">
-          <label>2. 選擇該品牌香水</label>
+          <label>2. 選擇搜尋結果</label>
           <select id="catalogPerfumeSelect"></select>
         </div>
-        <div class="auto-notes-preview" id="autoNotesPreview"></div>
+        <div class="auto-notes-preview" id="autoNotesPreview">請在上方輸入關鍵字搜尋香水～</div>
 
         <div class="form-group">
           <label>我的評分 (1 - 5)</label>
@@ -606,7 +339,6 @@
         </div>
       </form>
 
-      <!-- 模式二：手動新增至雲端總表 + 自己的櫃子 -->
       <form id="manualForm" style="display: none;">
         <div class="form-group">
           <label>品牌名稱</label>
@@ -646,14 +378,10 @@
   </div>
 
   <script>
-    // ==============================
-    // 1. 連線到你的 Supabase 雲端資料庫
-    // ==============================
     const SUPABASE_URL = "https://uzfqicjwihxivsussbbn.supabase.co";
     const SUPABASE_KEY = "sb_publishable_vKXQNwFTZmnQ9ABLBE9nvw_tzWWa2ws";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // 基礎 XSS 文字跳脫函式（保護畫面不被惡意 HTML/script 注入）
     function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -664,13 +392,15 @@
     }
 
     let currentUser = null;
-    let catalog = [];       // 雲端公開香水總表 (perfumes)
-    let myCabinet = [];     // 使用者個人收藏 (user_cabinet)
+    let totalCatalogCount = 0;
+    let currentCatalogPageItems = [];
+    let modalSearchResults = [];
+    let myCabinet = [];
     let currentCategory = "全部";
     let currentMood = "全部";
     let searchQuery = "";
     let currentPage = 1;
-    const PAGE_SIZE = 12;   // 每頁顯示 12 瓶
+    const PAGE_SIZE = 12;
 
     const grid = document.getElementById("perfumeGrid");
     const drawResult = document.getElementById("drawResult");
@@ -684,7 +414,6 @@
     const nextPageBtn = document.getElementById("nextPageBtn");
     const pageInfo = document.getElementById("pageInfo");
 
-    // 編輯 Modal 元素
     const editModal = document.getElementById("editModal");
     const editForm = document.getElementById("editForm");
     const editCabinetId = document.getElementById("editCabinetId");
@@ -692,16 +421,13 @@
     const editRating = document.getElementById("editRating");
     const editReview = document.getElementById("editReview");
 
-    // ==============================
-    // 2. 初始化：讀取登入狀態與雲端資料
-    // ==============================
     async function init() {
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
       updateAuthUI();
-      await loadCatalog();
+      await fetchTotalCatalogCount();
       await loadMyCabinet();
-      renderCards();
+      await renderCards();
     }
 
     sb.auth.onAuthStateChange(async (_event, session) => {
@@ -709,7 +435,7 @@
       currentPage = 1;
       updateAuthUI();
       await loadMyCabinet();
-      renderCards();
+      await renderCards();
     });
 
     function updateAuthUI() {
@@ -724,17 +450,11 @@
       }
     }
 
-    async function loadCatalog() {
-      const { data, error } = await sb
+    async function fetchTotalCatalogCount() {
+      const { count, error } = await sb
         .from("perfumes")
-        .select("*")
-        .order("brand", { ascending: true });
-      if (error) {
-        console.error("讀取總表失敗:", error);
-        cabinetCount.textContent = "載入失敗，請確認 Supabase 權限設定";
-        return;
-      }
-      catalog = data || [];
+        .select("*", { count: "exact", head: true });
+      if (!error && typeof count === "number") totalCatalogCount = count;
     }
 
     async function loadMyCabinet() {
@@ -754,51 +474,84 @@
       myCabinet = data || [];
     }
 
-    function getDisplayList() {
-      if (currentUser) {
-        return myCabinet
-          .filter(item => item.perfumes)
-          .map(item => ({
-            ...item.perfumes,
-            cabinet_id: item.id,
-            rating: item.rating,
-            review: item.review
-          }));
+    // 雲端搜尋＋雲端分頁（支援 24,063 筆不卡頓！）
+    async function fetchCatalogPage() {
+      const q = searchQuery.trim();
+      const from = (currentPage - 1) * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+
+      let query = sb
+        .from("perfumes")
+        .select("*", { count: "exact" });
+
+      if (currentCategory !== "全部") {
+        query = query.eq("category", currentCategory);
       }
-      return catalog.map(p => ({ ...p, rating: null, review: "" }));
+      if (q) {
+        const pattern = `%${q}%`;
+        query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
+      }
+
+      const { data, count, error } = await query
+        .order("brand", { ascending: true })
+        .range(from, to);
+
+      if (error) {
+        console.error("查詢公開總表失敗:", error);
+        return { items: [], total: 0 };
+      }
+      return { items: data || [], total: count || 0 };
     }
 
-    function renderCards() {
-      const allList = getDisplayList();
-      const q = searchQuery.trim().toLowerCase();
+    function getMyDisplayList() {
+      return myCabinet
+        .filter(item => item.perfumes)
+        .map(item => ({
+          ...item.perfumes,
+          cabinet_id: item.id,
+          rating: item.rating,
+          review: item.review
+        }));
+    }
 
-      const filtered = allList.filter(p => {
-        const matchCategory = currentCategory === "全部" || p.category === currentCategory;
-        if (!matchCategory) return false;
-        if (!q) return true;
-        const haystack = `${p.brand} ${p.name} ${p.category} ${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""} ${p.review || ""}`.toLowerCase();
-        return haystack.includes(q);
-      });
+    async function renderCards() {
+      let pageItems = [];
+      let totalFiltered = 0;
 
       if (currentUser) {
-        cabinetCount.textContent = `符合 ${filtered.length} / 收藏 ${allList.length} 瓶（總表 ${catalog.length} 瓶）`;
+        const allList = getMyDisplayList();
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = allList.filter(p => {
+          const matchCategory = currentCategory === "全部" || p.category === currentCategory;
+          if (!matchCategory) return false;
+          if (!q) return true;
+          const haystack = `${p.brand} ${p.name} ${p.category} ${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""} ${p.review || ""}`.toLowerCase();
+          return haystack.includes(q);
+        });
+        totalFiltered = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * PAGE_SIZE;
+        pageItems = filtered.slice(start, start + PAGE_SIZE);
+        cabinetCount.textContent = `符合 ${totalFiltered} / 收藏 ${allList.length} 瓶（雲端總表 ${totalCatalogCount} 瓶）`;
       } else {
-        cabinetCount.textContent = `符合 ${filtered.length} / 公開總表共 ${catalog.length} 瓶`;
+        grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">搜尋雲端資料庫中...</p>`;
+        const res = await fetchCatalogPage();
+        pageItems = res.items.map(p => ({ ...p, rating: null, review: "" }));
+        currentCatalogPageItems = pageItems;
+        totalFiltered = res.total;
+        cabinetCount.textContent = `符合 ${totalFiltered} / 公開總表共 ${totalCatalogCount} 瓶`;
       }
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      const start = (currentPage - 1) * PAGE_SIZE;
-      const pageItems = filtered.slice(start, start + PAGE_SIZE);
-
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
       grid.innerHTML = "";
+
       if (pageItems.length === 0) {
         paginationBar.style.display = "none";
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">${
-          q
+          searchQuery.trim()
             ? "找不到符合這個關鍵字的香水，試試別的字吧！"
-            : (currentUser ? "你的香水櫃還空空的，點右上角「+ 加入香水」挑幾瓶吧！" : "這個分類目前沒有香水。")
+            : (currentUser ? "你的香水櫃還空空的，點右上角「+ 加入香水」搜尋挑幾瓶吧！" : "這個分類目前沒有香水。")
         }</p>`;
         return;
       }
@@ -830,7 +583,7 @@
                 <p><strong>前調：</strong>${esc(p.top_note || "—")}</p>
                 <p><strong>中調：</strong>${esc(p.middle_note || "—")}</p>
                 <p><strong>後調：</strong>${esc(p.base_note || "—")}</p>
-                <p><strong>留香：</strong>${esc(p.lasting || "約 4-6 小時")}</p>
+                <p><strong>留香：</strong>${esc(p.lasting || "依個人膚質（約 4-8 小時）")}</p>
                 <p><strong>季節：</strong>${esc(p.season || "四季皆宜")}</p>
               </div>
               <div class="review">${p.review ? `「${esc(p.review)}」` : (currentUser ? "「尚未填寫短評」" : "「登入後可收藏並撰寫專屬短評」")}</div>
@@ -838,7 +591,6 @@
           </div>
         `;
 
-        // 編輯評分與短評
         const editBtn = card.querySelector(".btn-edit");
         if (editBtn) {
           editBtn.addEventListener("click", (e) => {
@@ -851,15 +603,13 @@
           });
         }
 
-        // 移出櫃子
         const removeBtn = card.querySelector(".btn-remove");
         if (removeBtn) {
           removeBtn.addEventListener("click", async (e) => {
             e.stopPropagation();
-            const cid = removeBtn.dataset.cid;
-            await sb.from("user_cabinet").delete().eq("id", cid);
+            await sb.from("user_cabinet").delete().eq("id", removeBtn.dataset.cid);
             await loadMyCabinet();
-            renderCards();
+            await renderCards();
           });
         }
 
@@ -867,10 +617,9 @@
         grid.appendChild(card);
       });
 
-      // 更新分頁按鈕
       if (totalPages > 1) {
         paginationBar.style.display = "flex";
-        pageInfo.textContent = `第 ${currentPage} / ${totalPages} 頁（共 ${filtered.length} 瓶）`;
+        pageInfo.textContent = `第 ${currentPage} / ${totalPages} 頁（共 ${totalFiltered} 瓶）`;
         prevPageBtn.disabled = currentPage <= 1;
         nextPageBtn.disabled = currentPage >= totalPages;
       } else {
@@ -878,35 +627,30 @@
       }
     }
 
-    // 儲存編輯
     document.getElementById("closeEditBtn").addEventListener("click", () => editModal.classList.remove("open"));
     editModal.addEventListener("click", (e) => { if (e.target === editModal) editModal.classList.remove("open"); });
 
     editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const cid = editCabinetId.value;
-      const newRating = parseFloat(editRating.value);
-      const newReview = editReview.value.trim();
-
       const { error } = await sb
         .from("user_cabinet")
-        .update({ rating: newRating, review: newReview })
-        .eq("id", cid);
-
-      if (error) {
-        alert("更新失敗：" + error.message);
-        return;
-      }
+        .update({ rating: parseFloat(editRating.value), review: editReview.value.trim() })
+        .eq("id", editCabinetId.value);
+      if (error) { alert("更新失敗：" + error.message); return; }
       editModal.classList.remove("open");
       await loadMyCabinet();
-      renderCards();
+      await renderCards();
     });
 
-    // 搜尋與分頁事件
+    // 防抖搜尋（打字停頓 0.3 秒才查資料庫，省流量又順暢）
+    let searchTimer = null;
     searchInput.addEventListener("input", () => {
-      searchQuery = searchInput.value;
-      currentPage = 1;
-      renderCards();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchQuery = searchInput.value;
+        currentPage = 1;
+        renderCards();
+      }, 300);
     });
 
     prevPageBtn.addEventListener("click", () => {
@@ -923,98 +667,76 @@
       window.scrollTo({ top: document.querySelector(".toolbar").offsetTop - 20, behavior: "smooth" });
     });
 
-    // ==============================
-    // 3. 登入 / 註冊邏輯
-    // ==============================
+    // 登入 / 註冊
     const authModal = document.getElementById("authModal");
     const authMsg = document.getElementById("authMsg");
-
     authBtn.addEventListener("click", async () => {
-      if (currentUser) {
-        await sb.auth.signOut();
-      } else {
-        authMsg.textContent = "";
-        authModal.classList.add("open");
-      }
+      if (currentUser) await sb.auth.signOut();
+      else { authMsg.textContent = ""; authModal.classList.add("open"); }
     });
-
     document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
     authModal.addEventListener("click", (e) => { if (e.target === authModal) authModal.classList.remove("open"); });
 
     document.getElementById("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
       authMsg.textContent = "登入中...";
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        authMsg.textContent = "登入失敗：" + error.message;
-      } else {
-        authModal.classList.remove("open");
-        e.target.reset();
-      }
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPassword").value
+      });
+      if (error) authMsg.textContent = "登入失敗：" + error.message;
+      else { authModal.classList.remove("open"); e.target.reset(); }
     });
 
     document.getElementById("signUpBtn").addEventListener("click", async () => {
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-      if (!email || password.length < 6) {
-        authMsg.textContent = "請填寫 Email 與至少 6 碼密碼";
-        return;
-      }
+      if (!email || password.length < 6) { authMsg.textContent = "請填寫 Email 與至少 6 碼密碼"; return; }
       authMsg.textContent = "註冊中...";
       const { error } = await sb.auth.signUp({ email, password });
-      if (error) {
-        authMsg.textContent = "註冊失敗：" + error.message;
-      } else {
-        authMsg.textContent = "註冊成功！可直接點「登入」進入你的雲端香水櫃。";
-      }
+      authMsg.textContent = error ? "註冊失敗：" + error.message : "註冊成功！可直接點「登入」進入你的雲端香水櫃。";
     });
 
-    // ==============================
-    // 4. 品牌 → 香水 連動選單（含彈窗內快搜）
-    // ==============================
+    // 彈窗內即時雲端搜尋
     const catalogSearch = document.getElementById("catalogSearch");
-    const brandSelect = document.getElementById("catalogBrandSelect");
     const perfumeSelect = document.getElementById("catalogPerfumeSelect");
     const notesPreview = document.getElementById("autoNotesPreview");
+    let modalTimer = null;
 
-    function getFilteredCatalogForModal() {
-      const q = (catalogSearch.value || "").trim().toLowerCase();
-      if (!q) return catalog;
-      return catalog.filter(c =>
-        c.brand.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-      );
-    }
-
-    function populateBrands() {
-      const source = getFilteredCatalogForModal();
-      const brands = [...new Set(source.map(c => c.brand))].sort();
-      if (brands.length === 0) {
-        brandSelect.innerHTML = `<option value="">找不到符合的品牌</option>`;
-        perfumeSelect.innerHTML = `<option value="">請換個關鍵字或改用手動新增</option>`;
+    async function searchCatalogForModal(qText) {
+      const q = (qText || "").trim();
+      let query = sb.from("perfumes").select("*").order("brand", { ascending: true }).limit(40);
+      if (q) {
+        const pattern = `%${q}%`;
+        query = query.or(`brand.ilike.${pattern},name.ilike.${pattern}`);
+      }
+      const { data, error } = await query;
+      if (error) {
+        console.error("彈窗搜尋失敗:", error);
+        return;
+      }
+      modalSearchResults = data || [];
+      if (modalSearchResults.length === 0) {
+        perfumeSelect.innerHTML = `<option value="">找不到符合項目</option>`;
         notesPreview.innerHTML = `<strong>沒有符合項目</strong>，可以切換到「找不到？手動新增」喔！`;
         return;
       }
-      brandSelect.innerHTML = brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
-      populatePerfumesByBrand(brandSelect.value);
-    }
-
-    function populatePerfumesByBrand(brand) {
-      const source = getFilteredCatalogForModal();
-      const list = source.filter(c => c.brand === brand);
-      perfumeSelect.innerHTML = list.map(p => `<option value="${esc(p.id)}">${esc(p.name)}（${esc(p.category)}）</option>`).join("");
+      perfumeSelect.innerHTML = modalSearchResults
+        .map(p => `<option value="${esc(p.id)}">${esc(p.brand)} — ${esc(p.name)}（${esc(p.category)}）</option>`)
+        .join("");
       updateNotesPreview();
     }
 
     function updateNotesPreview() {
-      const item = catalog.find(c => c.id === perfumeSelect.value);
+      const item = modalSearchResults.find(c => c.id === perfumeSelect.value);
       if (!item) return;
-      notesPreview.innerHTML = `<strong>自動帶入香調：</strong><br>前調：${esc(item.top_note)} ／ 中調：${esc(item.middle_note)} ／ 後調：${esc(item.base_note)}`;
+      notesPreview.innerHTML = `<strong>自動帶入香調：</strong><br>前調：${esc(item.top_note)}<br>中調：${esc(item.middle_note)}<br>後調：${esc(item.base_note)}`;
     }
 
-    catalogSearch.addEventListener("input", populateBrands);
-    brandSelect.addEventListener("change", () => populatePerfumesByBrand(brandSelect.value));
+    catalogSearch.addEventListener("input", () => {
+      clearTimeout(modalTimer);
+      modalTimer = setTimeout(() => searchCatalogForModal(catalogSearch.value), 300);
+    });
     perfumeSelect.addEventListener("change", updateNotesPreview);
 
     const modal = document.getElementById("modalBackdrop");
@@ -1030,7 +752,7 @@
         return;
       }
       catalogSearch.value = "";
-      populateBrands();
+      searchCatalogForModal("");
       modal.classList.add("open");
     });
 
@@ -1040,42 +762,29 @@
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
     tabCatalog.addEventListener("click", () => {
-      tabCatalog.classList.add("active");
-      tabManual.classList.remove("active");
-      catalogForm.style.display = "block";
-      manualForm.style.display = "none";
+      tabCatalog.classList.add("active"); tabManual.classList.remove("active");
+      catalogForm.style.display = "block"; manualForm.style.display = "none";
     });
-
     tabManual.addEventListener("click", () => {
-      tabManual.classList.add("active");
-      tabCatalog.classList.remove("active");
-      manualForm.style.display = "block";
-      catalogForm.style.display = "none";
+      tabManual.classList.add("active"); tabCatalog.classList.remove("active");
+      manualForm.style.display = "block"; catalogForm.style.display = "none";
     });
 
     catalogForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const perfumeId = perfumeSelect.value;
-      if (!perfumeId) return;
-      const rating = parseFloat(document.getElementById("catalogRating").value);
-      const review = document.getElementById("catalogReview").value.trim();
-
+      if (!perfumeSelect.value) return;
       const { error } = await sb.from("user_cabinet").insert({
         user_id: currentUser.id,
-        perfume_id: perfumeId,
-        rating,
-        review
+        perfume_id: perfumeSelect.value,
+        rating: parseFloat(document.getElementById("catalogRating").value),
+        review: document.getElementById("catalogReview").value.trim()
       });
-
-      if (error) {
-        alert("加入失敗：" + error.message);
-        return;
-      }
+      if (error) { alert("加入失敗：" + error.message); return; }
       catalogForm.reset();
       modal.classList.remove("open");
       await loadMyCabinet();
       currentPage = 1;
-      renderCards();
+      await renderCards();
     });
 
     manualForm.addEventListener("submit", async (e) => {
@@ -1093,35 +802,23 @@
         })
         .select()
         .single();
-
-      if (pErr) {
-        alert("新增到總表失敗：" + pErr.message);
-        return;
-      }
-
+      if (pErr) { alert("新增到總表失敗：" + pErr.message); return; }
       const { error: cErr } = await sb.from("user_cabinet").insert({
         user_id: currentUser.id,
         perfume_id: newPerfume.id,
         rating: parseFloat(document.getElementById("mRating").value),
         review: document.getElementById("mReview").value.trim()
       });
-
-      if (cErr) {
-        alert("加入個人櫃子失敗：" + cErr.message);
-        return;
-      }
-
+      if (cErr) { alert("加入個人櫃子失敗：" + cErr.message); return; }
       manualForm.reset();
       modal.classList.remove("open");
-      await loadCatalog();
+      await fetchTotalCatalogCount();
       await loadMyCabinet();
       currentPage = 1;
-      renderCards();
+      await renderCards();
     });
 
-    // ==============================
-    // 5. 抽籤與篩選互動
-    // ==============================
+    // 抽籤與分類
     document.querySelectorAll(".mood-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
@@ -1131,14 +828,9 @@
     });
 
     document.getElementById("drawBtn").addEventListener("click", () => {
-      const allMine = getDisplayList();
-      if (!allMine.length) return;
-      const pool = allMine.filter(p =>
-        currentMood === "全部" || (p.moods && p.moods.includes(currentMood))
-      );
-      const list = pool.length ? pool : allMine;
-      const pick = list[Math.floor(Math.random() * list.length)];
-
+      const pool = currentUser ? getMyDisplayList() : currentCatalogPageItems;
+      if (!pool.length) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
       drawResult.style.display = "block";
       drawResult.innerHTML = `
         <div class="brand-sub">${esc(pick.brand)}・${esc(pick.category)}</div>
