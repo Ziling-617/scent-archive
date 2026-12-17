@@ -501,12 +501,6 @@
     const editRating = document.getElementById("editRating");
     const editReview = document.getElementById("editReview");
 
-    buildAlphaBar(document.getElementById("mainAlphaBar"), (letter) => {
-      mainBrandLetter = letter;
-      currentPage = 1;
-      renderCards();
-    });
-
     // 分頁切換：探索圖鑑 / 我的香水櫃
     document.querySelectorAll(".nav-tab").forEach(tab => {
       tab.addEventListener("click", () => {
