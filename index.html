@@ -315,6 +315,16 @@
     .tag-row .pending-tag {
       margin: 0;
     }
+    .note-tag-primary {
+      background: var(--wood-dark);
+      color: #fffdf9;
+      font-weight: 500;
+    }
+    .note-tag-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
     .cat-checks {
       display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px;
     }
@@ -1667,7 +1677,7 @@
             <div class="flip-card-front">
               <div>
                 <div class="tag-row">
-                  ${getCategories(p).map(c => `<span class="note-tag">${esc(shortCat(c))}</span>`).join("")}
+                  ${getCategories(p).slice(0, 2).map((c, idx) => `<span class="note-tag ${idx === 0 ? "note-tag-primary" : "note-tag-secondary"}">${esc(shortCat(c))}</span>`).join("")}
                   ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ``}
                   ${simBadgeHtml}
                   ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
