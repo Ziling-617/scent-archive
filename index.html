@@ -142,7 +142,7 @@
     .filter-section { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .filter-btn {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 15px; border-radius: 999px; font-size: 0.86rem; font-family: inherit; cursor: pointer; transition: all 0.2s;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-family: inherit; cursor: pointer; transition: all 0.2s;
     }
     .filter-btn.active, .filter-btn:hover { background: var(--oat); color: var(--text); border-color: var(--wood); }
     .sub-filter-bar {
@@ -300,7 +300,7 @@
       background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px;
       padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
     }
-    .flip-card-back { transform: rotateY(180deg); background: #faf5ee; font-size: 0.87rem; overflow-y: auto; }
+    .flip-card-back { transform: rotateY(180deg); background: #faf5ee; font-size: 0.85rem; overflow-y: auto; }
 
     .note-tag {
       display: inline-block; background: var(--oat); color: var(--text);
@@ -384,7 +384,7 @@
     }
     .btn-similar:hover { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
 
-    .pyramid p { margin-bottom: 5px; }
+    .pyramid p { margin-bottom: 4px; }
     .pyramid strong { color: var(--wood-dark); }
     .review { font-style: italic; color: var(--text); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 8px; }
 
@@ -451,7 +451,7 @@
   <section class="explore-hero" id="exploreHero">
     <div class="explore-hero-card">
       <h1>香水探索圖鑑</h1>
-      <p>搜尋品牌、香水名稱或香調，點擊卡片即可翻面看完整前中後調。</p>
+      <p>搜尋品牌、香水名稱或香調，點擊卡片即可翻面看完整主調與前中後調。</p>
       <div class="hero-search-wrap">
         <input
           type="search"
@@ -487,18 +487,21 @@
   <div class="toolbar">
     <div class="filter-section" id="filterBar">
       <button class="filter-btn active" data-category="全部">全部</button>
-      <button class="filter-btn" data-category="皂香麝香">皂香</button>
-      <button class="filter-btn" data-category="木質雪松">木質</button>
-      <button class="filter-btn" data-category="花香玫瑰">花香</button>
-      <button class="filter-btn" data-category="清新果香">清新</button>
+      <button class="filter-btn" data-category="木質調">木質</button>
+      <button class="filter-btn" data-category="花香調">花香</button>
+      <button class="filter-btn" data-category="柑橘清新">清新</button>
+      <button class="filter-btn" data-category="果香甜調">果香甜</button>
+      <button class="filter-btn" data-category="麝香皂感">麝香皂感</button>
+      <button class="filter-btn" data-category="粉香脂粉">粉香</button>
+      <button class="filter-btn" data-category="琥珀辛香">琥珀辛香</button>
       <button class="btn-recommend" id="toggleRecBtn">找出我會喜歡的 ✨</button>
     </div>
     <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
-  <!-- 第二層：進階細分類 -->
+  <!-- 第二層：進階細分類（優先查 main_accords） -->
   <div class="sub-filter-bar" id="subFilterBar"></div>
 
-  <!-- 智慧推薦面板（模式一：依我的香水櫃 / 模式二：找跟某瓶很像的） -->
+  <!-- 智慧推薦面板 -->
   <section class="rec-panel" id="recPanel">
     <div class="rec-card">
       <div class="rec-mode-row">
@@ -511,13 +514,13 @@
 
       <!-- 模式一：自動分析使用者香水櫃 -->
       <div id="recCabinetPane">
-        <p class="rec-desc" id="recCabinetSummary">登入並收藏幾瓶喜歡的香水後，系統會自動分析你的偏好香調（評分越高與中後調權重越重），幫你挑出櫃子裡還沒有的新選擇。</p>
+        <p class="rec-desc" id="recCabinetSummary">登入並收藏幾瓶喜歡的香水後，系統會自動分析你的偏好香調與主調（評分越高與中後調權重越重），幫你挑出櫃子裡還沒有的新選擇。</p>
         <div class="rec-dna-tags" id="recDnaTags"></div>
       </div>
 
       <!-- 模式二：選一瓶香水找相似款 -->
       <div id="recSimilarPane" style="display:none;">
-        <p class="rec-desc">搜尋圖鑑裡的任一瓶香水（或從下方快選你櫃子裡的），系統會用前中後調的加權相似度幫你找出最像的其他香水。</p>
+        <p class="rec-desc">搜尋圖鑑裡的任一瓶香水（或從下方快選你櫃子裡的），系統會結合主調排序與前中後調加權相似度幫你找出最像的其他香水。</p>
         <div class="ref-search-wrap">
           <input
             type="search"
@@ -648,13 +651,20 @@
           <input type="text" id="mName" required placeholder="例如：Memories" />
         </div>
         <div class="form-group">
-          <label>香調分類（可複選，至少選一項）</label>
+          <label>香調大分類（可複選，至少選一項）</label>
           <div class="cat-checks">
-            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="皂香麝香" checked /> 皂香</label>
-            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="木質雪松" /> 木質</label>
-            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="花香玫瑰" /> 花香</label>
-            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="清新果香" /> 清新</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="木質調" checked /> 木質</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="花香調" /> 花香</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="柑橘清新" /> 清新</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="果香甜調" /> 果香甜</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="麝香皂感" /> 麝香皂感</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="粉香脂粉" /> 粉香</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="琥珀辛香" /> 琥珀辛香</label>
           </div>
+        </div>
+        <div class="form-group">
+          <label>主要香調標籤（選填，英文逗號分隔，依強度排序）</label>
+          <input type="text" id="mAccords" placeholder="例如：musky, woody, powdery" />
         </div>
         <div class="form-group">
           <label>適用性別</label>
@@ -692,6 +702,35 @@
     const ADMIN_EMAIL = "jolinhuang617@gmail.com";
     const isAdmin = () => currentUser && currentUser.email === ADMIN_EMAIL;
 
+    const CAT_LIST = [
+      { value: "木質調", label: "木質" },
+      { value: "花香調", label: "花香" },
+      { value: "柑橘清新", label: "清新" },
+      { value: "果香甜調", label: "果香甜" },
+      { value: "麝香皂感", label: "麝香皂感" },
+      { value: "粉香脂粉", label: "粉香" },
+      { value: "琥珀辛香", label: "琥珀辛香" }
+    ];
+
+    const ACCORD_DICT = {
+      "woody": "木質", "citrus": "柑橘", "aromatic": "草本芳香", "sweet": "甜香",
+      "fruity": "果香", "powdery": "粉香", "floral": "花香", "warm spicy": "溫暖辛香",
+      "white floral": "白花", "fresh spicy": "清新辛香", "amber": "琥珀", "vanilla": "香草",
+      "musky": "麝香", "green": "綠意", "rose": "玫瑰", "fresh": "清新",
+      "patchouli": "廣藿香", "leather": "皮革", "earthy": "大地泥土", "aquatic": "水生",
+      "lavender": "薰衣草", "oud": "沉香", "iris": "鳶尾", "yellow floral": "黃花",
+      "soft spicy": "柔和辛香", "balsamic": "樹脂香脂", "tropical": "熱帶果香", "violet": "紫羅蘭",
+      "ozonic": "空氣臭氧", "animalic": "動物感", "tuberose": "晚香玉", "marine": "海洋",
+      "herbal": "草本", "caramel": "焦糖", "cinnamon": "肉桂", "smoky": "煙燻",
+      "mossy": "苔蘚", "almond": "杏仁", "tobacco": "菸草", "coconut": "椰子",
+      "lactonic": "奶香", "honey": "蜂蜜", "aldehydic": "醛香皂感", "nutty": "堅果",
+      "cherry": "櫻桃", "soapy": "皂香", "conifer": "針葉木", "mineral": "礦物",
+      "salty": "海鹽", "cacao": "可可", "chocolate": "巧克力", "coffee": "咖啡",
+      "rum": "蘭姆酒", "whiskey": "威士忌", "wine": "紅酒", "champagne": "香檳",
+      "metallic": "金屬感", "anis": "八角茴香", "camphor": "樟腦", "beeswax": "蜂蠟",
+      "gourmand": "美食調", "creamy": "奶油感", "watery": "水感", "spicy": "辛香"
+    };
+
     function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -699,15 +738,35 @@
     }
 
     function shortCat(cat) {
-      return String(cat || "").replace(/麝香|雪松|玫瑰|果香/g, "");
+      const found = CAT_LIST.find(c => c.value === cat);
+      if (found) return found.label;
+      return String(cat || "").replace(/麝香|雪松|玫瑰|果香|調|脂粉/g, "");
     }
+
     function getCategories(p) {
       if (Array.isArray(p?.categories) && p.categories.length > 0) return p.categories;
       return p?.category ? [p.category] : [];
     }
 
+    function getMainAccords(p) {
+      if (!Array.isArray(p?.main_accords)) return [];
+      return p.main_accords.map(a => String(a || "").trim().toLowerCase()).filter(Boolean);
+    }
+
+    function translateAccord(a) {
+      const clean = String(a || "").trim().toLowerCase();
+      return ACCORD_DICT[clean] || clean;
+    }
+
+    function getCardTags(p) {
+      const accords = getMainAccords(p);
+      if (accords.length > 0) return accords.slice(0, 2).map(translateAccord);
+      return getCategories(p).slice(0, 2).map(shortCat).filter(Boolean);
+    }
+
     function formatCats(p) {
-      return getCategories(p).map(shortCat).filter(Boolean).join("・");
+      const tags = getCardTags(p);
+      return tags.join("・");
     }
 
     function genderLabel(g) {
@@ -849,8 +908,7 @@
     }
 
     function safeOrKeyword(note) {
-      let k = coreNoteKey(note).replace(/[,%."*\\()]/g, " ").replace(/\s+/g, " ").trim();
-      return k;
+      return coreNoteKey(note).replace(/[,%."*\\()]/g, " ").replace(/\s+/g, " ").trim();
     }
 
     function expandSearchTerm(raw) {
@@ -869,38 +927,63 @@
       return Array.from(set).filter(Boolean);
     }
 
+    // 第二層細分類：accord 查 main_accords 陣列（精準），kw 查前中後調
     const SUB_CATEGORIES = {
-      "皂香麝香": [
-        { label: "白麝香", kw: "musk" },
-        { label: "醛香皂感", kw: "aldehyde" },
-        { label: "粉香鳶尾", kw: "iris" },
-        { label: "黃葵籽", kw: "ambrette" }
-      ],
-      "木質雪松": [
+      "木質調": [
         { label: "雪松", kw: "cedar" },
         { label: "檀香", kw: "sandalwood" },
-        { label: "沉香", kw: "oud" },
+        { label: "沉香", accord: "oud" },
+        { label: "廣藿香", accord: "patchouli" },
         { label: "香根草", kw: "vetiver" },
-        { label: "廣藿香", kw: "patchouli" },
-        { label: "琥珀", kw: "amber" },
-        { label: "香草", kw: "vanilla" },
-        { label: "皮革菸草", kw: "leather" }
+        { label: "大地苔蘚", accord: "earthy" },
+        { label: "煙燻木質", accord: "smoky" }
       ],
-      "花香玫瑰": [
-        { label: "玫瑰", kw: "rose" },
-        { label: "茉莉", kw: "jasmine" },
-        { label: "橙花", kw: "orange blossom" },
-        { label: "晚香玉", kw: "tuberose" },
-        { label: "薰衣草", kw: "lavender" },
-        { label: "牡丹", kw: "peony" }
+      "花香調": [
+        { label: "玫瑰", accord: "rose" },
+        { label: "白花", accord: "white floral" },
+        { label: "鳶尾", accord: "iris" },
+        { label: "紫羅蘭", accord: "violet" },
+        { label: "晚香玉", accord: "tuberose" },
+        { label: "薰衣草", accord: "lavender" },
+        { label: "黃花", accord: "yellow floral" }
       ],
-      "清新果香": [
-        { label: "柑橘佛手柑", kw: "bergamot" },
-        { label: "檸檬柚子", kw: "lemon" },
-        { label: "梨子蘋果", kw: "pear" },
-        { label: "無花果", kw: "fig" },
-        { label: "茶香綠意", kw: "tea" },
-        { label: "海洋海鹽", kw: "sea" }
+      "柑橘清新": [
+        { label: "柑橘", accord: "citrus" },
+        { label: "綠意青草", accord: "green" },
+        { label: "草本芳香", accord: "aromatic" },
+        { label: "水生海洋", accord: "aquatic" },
+        { label: "空氣臭氧", accord: "ozonic" },
+        { label: "茶香", kw: "tea" },
+        { label: "無花果", kw: "fig" }
+      ],
+      "果香甜調": [
+        { label: "果香", accord: "fruity" },
+        { label: "香草", accord: "vanilla" },
+        { label: "焦糖蜂蜜", accord: "caramel" },
+        { label: "椰子奶香", accord: "coconut" },
+        { label: "杏仁堅果", accord: "almond" },
+        { label: "櫻桃", accord: "cherry" },
+        { label: "咖啡可可", accord: "coffee" }
+      ],
+      "麝香皂感": [
+        { label: "白麝香", accord: "musky" },
+        { label: "醛香皂感", accord: "aldehydic" },
+        { label: "潔淨皂香", accord: "soapy" },
+        { label: "黃葵籽", kw: "ambrette" }
+      ],
+      "粉香脂粉": [
+        { label: "脂粉感", accord: "powdery" },
+        { label: "粉感鳶尾", accord: "iris" },
+        { label: "紫羅蘭粉", accord: "violet" },
+        { label: "粉感香草", accord: "vanilla" }
+      ],
+      "琥珀辛香": [
+        { label: "琥珀", accord: "amber" },
+        { label: "溫暖辛香", accord: "warm spicy" },
+        { label: "清新辛香", accord: "fresh spicy" },
+        { label: "皮革", accord: "leather" },
+        { label: "菸草", accord: "tobacco" },
+        { label: "樹脂香脂", accord: "balsamic" }
       ]
     };
 
@@ -916,13 +999,14 @@
     ];
 
     // 智慧推薦狀態
-    let recPanelMode = "cabinet"; // "cabinet" | "similar"
+    let recPanelMode = "cabinet";
     let recActive = false;
-    let recActiveType = "";       // "cabinet" | "similar"
-    let recCache = null;          // 已排序好的推薦結果陣列
-    let cabinetDna = [];          // [{ core, label, weight }]
+    let recActiveType = "";
+    let recCache = null;
+    let cabinetDna = [];
     let activeDnaKeys = new Set();
     let cabinetTopCats = new Map();
+    let cabinetTopAccords = new Map();
     let selectedRefPerfume = null;
     let extraDislikes = new Set();
 
@@ -931,7 +1015,7 @@
     let totalCatalogCount = 0;
     let myCabinet = [];
     let currentCategory = "全部";
-    let currentSubKw = "";
+    let currentSubFilter = null; // { label, accord?, kw? }
     let currentMood = "全部";
     let searchQuery = "";
     let currentPage = 1;
@@ -983,7 +1067,7 @@
     const editRating = document.getElementById("editRating");
     const editReview = document.getElementById("editReview");
 
-    // ─── 香水櫃 DNA 分析 ───
+    // ─── 香水櫃 DNA 分析（含 main_accords 排序權重） ───
     function buildPerfumeNoteWeights(p, topW = 1.0, midW = 1.7, baseW = 2.1) {
       const map = new Map();
       const apply = (str, w) => {
@@ -999,22 +1083,49 @@
       return map;
     }
 
+    function buildAccordWeights(p) {
+      const map = new Map();
+      const weights = [5, 4, 3, 2, 1];
+      getMainAccords(p).slice(0, 5).forEach((acc, idx) => {
+        map.set(acc, weights[idx] || 1);
+      });
+      return map;
+    }
+
+    function computeAccordSimilarity(p1, p2) {
+      const m1 = buildAccordWeights(p1);
+      const m2 = buildAccordWeights(p2);
+      if (m1.size === 0 || m2.size === 0) return null;
+      let shared = 0, t1 = 0, t2 = 0;
+      m1.forEach((w, k) => {
+        t1 += w;
+        if (m2.has(k)) shared += Math.min(w, m2.get(k)) * 0.7 + Math.max(w, m2.get(k)) * 0.3;
+      });
+      m2.forEach(w => { t2 += w; });
+      const union = t1 + t2 - shared;
+      return union > 0 ? shared / union : 0;
+    }
+
     function analyzeCabinetProfile() {
       const list = getMyDisplayList();
       const noteScores = new Map();
       cabinetTopCats = new Map();
+      cabinetTopAccords = new Map();
 
       let usedCount = 0;
       list.forEach(p => {
         const r = Number(p.rating);
         let weight = 1.5;
         if (!isNaN(r) && p.rating !== null && p.rating !== "") {
-          if (r < 2.5) return; // 評分過低的不列入正面偏好
+          if (r < 2.5) return;
           weight = r >= 4.5 ? 3 : r >= 3.5 ? 2 : 1;
         }
         usedCount++;
         getCategories(p).forEach(cat => {
           cabinetTopCats.set(cat, (cabinetTopCats.get(cat) || 0) + weight);
+        });
+        buildAccordWeights(p).forEach((aw, acc) => {
+          cabinetTopAccords.set(acc, (cabinetTopAccords.get(acc) || 0) + weight * aw);
         });
         const pNotes = buildPerfumeNoteWeights(p);
         pNotes.forEach((layerW, core) => {
@@ -1077,9 +1188,7 @@
         btn.type = "button";
         btn.className = "ref-quick-btn";
         btn.textContent = `${p.brand} ${p.name}`;
-        btn.addEventListener("click", () => {
-          selectRefPerfume(p);
-        });
+        btn.addEventListener("click", () => selectRefPerfume(p));
         refCabinetQuick.appendChild(btn);
       });
     }
@@ -1088,7 +1197,9 @@
       selectedRefPerfume = p;
       refAutocomplete.classList.remove("open");
       refSearchInput.value = `${p.brand} — ${p.name}`;
+      const accords = getMainAccords(p);
       const pyramidText = [
+        accords.length ? `主調：${accords.map(translateAccord).join("、")}` : "",
         p.top_note && p.top_note !== "—" ? `前：${translateNotes(p.top_note)}` : "",
         p.middle_note && p.middle_note !== "—" ? `中：${translateNotes(p.middle_note)}` : "",
         p.base_note && p.base_note !== "—" ? `後：${translateNotes(p.base_note)}` : ""
@@ -1099,7 +1210,7 @@
           <div>
             <div class="tag-row" style="margin-bottom:4px;">
               <span class="note-tag">基準香水</span>
-              ${getCategories(p).map(c => `<span class="note-tag">${esc(shortCat(c))}</span>`).join("")}
+              ${getCardTags(p).map(t => `<span class="note-tag">${esc(t)}</span>`).join("")}
               ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ""}
             </div>
             <div style="font-size:1rem; font-weight:600;">${esc(p.brand)} — ${esc(p.name)}</div>
@@ -1166,12 +1277,23 @@
       return dislikeTerms.some(term => {
         if (/[\u4e00-\u9fa5]/.test(term)) return allRaw.includes(term);
         if (coreSet.has(term)) return true;
-        // 允許 "white musk" 命中 "musk" 等詞界比對
         for (const k of coreSet.keys()) {
           if (k === term || k.split(/\s+/).includes(term)) return true;
         }
         return false;
       });
+    }
+
+    function applySubFilterToQuery(query) {
+      if (!currentSubFilter) return query;
+      if (currentSubFilter.accord) {
+        return query.contains("main_accords", [currentSubFilter.accord]);
+      }
+      if (currentSubFilter.kw) {
+        const sk = `%${currentSubFilter.kw}%`;
+        return query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
+      }
+      return query;
     }
 
     async function runRecommendations(overrideMode) {
@@ -1198,7 +1320,7 @@
         refWeightMap = new Map();
         const maxW = selectedDna.length ? selectedDna[0].weight : 1;
         selectedDna.forEach(x => {
-          const nw = 1 + (x.weight / maxW) * 1.5; // 正規化權重 1.0 ~ 2.5
+          const nw = 1 + (x.weight / maxW) * 1.5;
           refWeightMap.set(x.core, nw);
           refTotalWeight += nw;
         });
@@ -1218,21 +1340,20 @@
           if (!refWeightMap.has(t)) refWeightMap.set(t, 1.3);
         });
         refWeightMap.forEach(w => { refTotalWeight += w; });
-        // 優先用中後調做候選查詢（最多挑 6 個避免 URL 過長）
         targetNotes = Array.from(refWeightMap.entries())
           .sort((a, b) => b[1] - a[1])
           .map(([k]) => safeOrKeyword(k))
           .filter(Boolean)
           .slice(0, 6);
-        statusDesc = `🔍 與「${selectedRefPerfume.brand} — ${selectedRefPerfume.name}」香調最相似的香水${dislikeTerms.length ? "（已套用避雷）" : ""}`;
+        statusDesc = `🔍 與「${selectedRefPerfume.brand} — ${selectedRefPerfume.name}」最相似的香水${dislikeTerms.length ? "（已套用避雷）" : ""}`;
       }
 
-      if (targetNotes.length === 0) {
-        alert("沒有可用的香調關鍵字，請換一瓶香水或補充香調再試！");
+      const refAccords = mode === "similar" ? getMainAccords(selectedRefPerfume) : [];
+      if (targetNotes.length === 0 && refAccords.length === 0) {
+        alert("沒有可用的香調或主調資料，請換一瓶香水或補充香調再試！");
         return;
       }
 
-      // 切到探索圖鑑並顯示載入
       if (currentView !== "explore") {
         currentView = "explore";
         document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.view === "explore"));
@@ -1248,21 +1369,23 @@
       toggleRecBtn.classList.add("active");
       recStatusBar.classList.add("open");
       recStatusText.textContent = statusDesc;
-      grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">正在從 24,000+ 瓶香水中計算香調相似度...</p>`;
+      grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">正在從 24,000+ 瓶香水中計算主調與香調相似度...</p>`;
 
-      const uniqueQueryNotes = Array.from(new Set(targetNotes)).slice(0, 6);
-      const orExpr = uniqueQueryNotes.flatMap(kw => [
-        `top_note.ilike.%${kw}%`,
-        `middle_note.ilike.%${kw}%`,
-        `base_note.ilike.%${kw}%`
-      ]).join(",");
-
-      let query = sb.from("perfumes").select("*").eq("status", "approved").or(orExpr);
-      if (currentCategory !== "全部") query = query.contains("categories", [currentCategory]);
-      if (currentSubKw) {
-        const sk = `%${currentSubKw}%`;
-        query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
+      let query = sb.from("perfumes").select("*").eq("status", "approved");
+      if (targetNotes.length > 0) {
+        const uniqueQueryNotes = Array.from(new Set(targetNotes)).slice(0, 6);
+        const orExpr = uniqueQueryNotes.flatMap(kw => [
+          `top_note.ilike.%${kw}%`,
+          `middle_note.ilike.%${kw}%`,
+          `base_note.ilike.%${kw}%`
+        ]).join(",");
+        query = query.or(orExpr);
+      } else if (refAccords.length > 0) {
+        query = query.overlaps("main_accords", refAccords.slice(0, 3));
       }
+
+      if (currentCategory !== "全部") query = query.contains("categories", [currentCategory]);
+      query = applySubFilterToQuery(query);
 
       const { data, error } = await query.limit(800);
       if (error) {
@@ -1271,7 +1394,11 @@
         return;
       }
 
-      // 計算加權相似度
+      // 準備香水櫃主調加權表（正規化）
+      const maxCabAccordW = cabinetTopAccords.size > 0
+        ? Math.max(...cabinetTopAccords.values())
+        : 1;
+
       const scored = [];
       (data || []).forEach(p => {
         if (mode === "similar" && selectedRefPerfume && String(p.id) === String(selectedRefPerfume.id)) return;
@@ -1291,7 +1418,6 @@
           if (candMap.has(core)) {
             hitW = candMap.get(core);
           } else {
-            // 處理像 "white musk" 與 "musk" 這類含詞情況
             for (const [ck, cw] of candMap.entries()) {
               if (ck.split(/\s+/).includes(core) || core.split(/\s+/).includes(ck)) {
                 hitW = Math.max(hitW, cw * 0.75);
@@ -1312,25 +1438,44 @@
           }
         });
 
-        if (matchedLabels.length === 0) return;
-
         let score = 0;
         let simPct = 0;
         if (mode === "similar") {
           const union = refTotalWeight + candTotalWeight - sharedWeight;
-          let sim = union > 0 ? sharedWeight / union : 0;
+          const noteSim = union > 0 ? sharedWeight / union : 0;
+          const accordSim = computeAccordSimilarity(selectedRefPerfume, p);
+
+          // 同時有 main_accords 時：45% 主調排序 + 55% 前中後調
+          let sim = accordSim !== null ? (0.45 * accordSim + 0.55 * noteSim) : noteSim;
           const refCats = new Set(getCategories(selectedRefPerfume));
           const sharedCatCount = getCategories(p).filter(c => refCats.has(c)).length;
-          if (sharedCatCount > 0) sim += Math.min(0.08, sharedCatCount * 0.04);
+          if (sharedCatCount > 0) sim += Math.min(0.06, sharedCatCount * 0.03);
+          if (sim <= 0.05 && matchedLabels.length === 0) return;
+
+          // 把共同主調也補進顯示標籤（若香調命中較少）
+          if (matchedLabels.length < 3 && refAccords.length > 0) {
+            getMainAccords(p).forEach(a => {
+              if (refAccords.includes(a)) {
+                const zh = translateAccord(a);
+                if (!matchedSet.has(zh)) { matchedSet.add(zh); matchedLabels.push(zh); }
+              }
+            });
+          }
+
           sim = Math.min(0.99, sim);
           simPct = Math.round(sim * 100);
           score = sim;
         } else {
-          // 依香水櫃推薦：兼顧命中權重與整體比例（避免 25 個香調的大雜燴霸榜）
+          if (matchedLabels.length === 0) return;
           const norm = Math.sqrt(Math.max(1, candTotalWeight));
-          let catBoost = 0;
-          if (getCategories(p).some(c => cabinetTopCats.has(c))) catBoost = 0.25;
-          score = sharedWeight / norm + catBoost;
+          let accordBoost = 0;
+          buildAccordWeights(p).forEach((aw, acc) => {
+            if (cabinetTopAccords.has(acc)) {
+              accordBoost += (cabinetTopAccords.get(acc) / maxCabAccordW) * (aw / 5) * 0.35;
+            }
+          });
+          let catBoost = getCategories(p).some(c => cabinetTopCats.has(c)) ? 0.15 : 0;
+          score = sharedWeight / norm + accordBoost + catBoost;
           simPct = Math.min(98, Math.round((matchedLabels.length / Math.max(1, refWeightMap.size)) * 100));
         }
 
@@ -1393,7 +1538,7 @@
       if (!q) { refAutocomplete.classList.remove("open"); return; }
       refSearchTimer = setTimeout(async () => {
         let query = sb.from("perfumes")
-        .select("id, brand, name, category, categories, gender, top_note, middle_note, base_note, lasting, season")
+          .select("id, brand, name, category, categories, main_accords, gender, top_note, middle_note, base_note, lasting, season")
           .eq("status", "approved");
         q.split(/\s+/).filter(Boolean).forEach(kw => {
           const safeKw = kw.replace(/[,%."*\\()]/g, "");
@@ -1413,9 +1558,7 @@
             <div class="ref-item-title">${esc(p.brand)} — ${esc(p.name)}</div>
             <div class="ref-item-sub">${esc(formatCats(p))}${p.gender ? " · " + esc(genderLabel(p.gender)) : ""}</div>
           `;
-          row.addEventListener("click", () => {
-            selectRefPerfume(p);
-          });
+          row.addEventListener("click", () => selectRefPerfume(p));
           refAutocomplete.appendChild(row);
         });
         refAutocomplete.classList.add("open");
@@ -1427,7 +1570,7 @@
 
     function renderSubFilters(category) {
       const list = SUB_CATEGORIES[category];
-      currentSubKw = "";
+      currentSubFilter = null;
       if (!list) {
         subFilterBar.classList.remove("open");
         subFilterBar.innerHTML = "";
@@ -1443,8 +1586,8 @@
         btn.addEventListener("click", () => {
           const already = btn.classList.contains("active");
           subFilterBar.querySelectorAll(".sub-filter-btn").forEach(b => b.classList.remove("active"));
-          if (already) currentSubKw = "";
-          else { btn.classList.add("active"); currentSubKw = item.kw; }
+          if (already) currentSubFilter = null;
+          else { btn.classList.add("active"); currentSubFilter = item; }
           currentPage = 1;
           if (recActive && currentView === "explore") runRecommendations(recActiveType);
           else renderCards();
@@ -1572,10 +1715,7 @@
 
       let query = sb.from("perfumes").select("*", { count: "exact" }).eq("status", "approved");
       if (currentCategory !== "全部") query = query.contains("categories", [currentCategory]);
-      if (currentSubKw) {
-        const sk = `%${currentSubKw}%`;
-        query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
-      }
+      query = applySubFilterToQuery(query);
       if (q) {
         const keywords = q.split(/\s+/).filter(Boolean);
         keywords.forEach(kw => {
@@ -1606,9 +1746,12 @@
         const allList = getMyDisplayList();
         const filtered = allList.filter(p => {
           if (currentCategory !== "全部" && !getCategories(p).includes(currentCategory)) return false;
-          if (currentSubKw) {
-            const hay = `${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""}`.toLowerCase();
-            if (!hay.includes(currentSubKw)) return false;
+          if (currentSubFilter) {
+            if (currentSubFilter.accord && !getMainAccords(p).includes(currentSubFilter.accord)) return false;
+            if (currentSubFilter.kw) {
+              const hay = `${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""}`.toLowerCase();
+              if (!hay.includes(currentSubFilter.kw)) return false;
+            }
           }
           return true;
         });
@@ -1651,6 +1794,8 @@
         card.className = "flip-card";
         const isPending = p.status === "pending";
         const alreadyCollected = myPerfumeIds.has(p.id);
+        const cardTags = getCardTags(p);
+        const accords = getMainAccords(p);
 
         let footerLeftHtml = "";
         if (currentView === "cabinet") {
@@ -1677,7 +1822,7 @@
             <div class="flip-card-front">
               <div>
                 <div class="tag-row">
-                  ${getCategories(p).slice(0, 2).map((c, idx) => `<span class="note-tag ${idx === 0 ? "note-tag-primary" : "note-tag-secondary"}">${esc(shortCat(c))}</span>`).join("")}
+                  ${cardTags.map((t, idx) => `<span class="note-tag ${idx === 0 ? "note-tag-primary" : "note-tag-secondary"}">${esc(t)}</span>`).join("")}
                   ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ``}
                   ${simBadgeHtml}
                   ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
@@ -1694,6 +1839,7 @@
             </div>
             <div class="flip-card-back">
               <div class="pyramid">
+                ${accords.length ? `<p><strong>主調：</strong>${esc(accords.map(translateAccord).join("、"))}</p>` : ``}
                 <p><strong>前調：</strong>${esc(translateNotes(p.top_note))}</p>
                 <p><strong>中調：</strong>${esc(translateNotes(p.middle_note))}</p>
                 <p><strong>後調：</strong>${esc(translateNotes(p.base_note))}</p>
@@ -1756,12 +1902,12 @@
           });
         }
 
-        // 卡片背面「✨ 找相似香」直接接上相似度演算法
         const similarBtn = card.querySelector(".btn-similar");
         if (similarBtn) {
           similarBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (splitNoteTokens(p.top_note).length + splitNoteTokens(p.middle_note).length + splitNoteTokens(p.base_note).length === 0) {
+            const hasNotes = splitNoteTokens(p.top_note).length + splitNoteTokens(p.middle_note).length + splitNoteTokens(p.base_note).length > 0;
+            if (!hasNotes && getMainAccords(p).length === 0) {
               alert("這瓶香水沒有足夠的香調資料可以比對喔！");
               return;
             }
@@ -1825,15 +1971,19 @@
             <div><label style="color:var(--muted);">品牌</label><input class="adm-brand" value="${esc(p.brand)}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
             <div><label style="color:var(--muted);">香水名</label><input class="adm-name" value="${esc(p.name)}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
             <div style="grid-column: 1 / -1;">
-              <label style="color:var(--muted); display:block; margin-bottom:4px;">分類（可複選）</label>
+              <label style="color:var(--muted); display:block; margin-bottom:4px;">大分類（可複選）</label>
               <div class="cat-checks">
-                ${["皂香麝香", "木質雪松", "花香玫瑰", "清新果香"].map(cat => `
+                ${CAT_LIST.map(c => `
                   <label class="cat-check-item">
-                    <input type="checkbox" class="adm-cat-check" value="${cat}" ${getCategories(p).includes(cat) ? "checked" : ""} />
-                    ${shortCat(cat)}
+                    <input type="checkbox" class="adm-cat-check" value="${c.value}" ${getCategories(p).includes(c.value) ? "checked" : ""} />
+                    ${c.label}
                   </label>
                 `).join("")}
               </div>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label style="color:var(--muted);">主調 main_accords（英文逗號分隔，依強度排序）</label>
+              <input class="adm-accords" value="${esc(getMainAccords(p).join(", "))}" placeholder="例如：powdery, woody, aromatic" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
             </div>
             <div><label style="color:var(--muted);">性別</label>
               <select class="adm-gender" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
@@ -1854,11 +2004,14 @@
             alert("請至少保留一個香調分類！");
             return null;
           }
+          const accordsArr = box.querySelector(".adm-accords").value
+            .split(/[,，、]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
           return {
             brand: box.querySelector(".adm-brand").value.trim(),
             name: box.querySelector(".adm-name").value.trim(),
             category: selectedCats[0],
             categories: selectedCats,
+            main_accords: accordsArr,
             gender: box.querySelector(".adm-gender").value,
             top_note: box.querySelector(".adm-top").value.trim(),
             middle_note: box.querySelector(".adm-mid").value.trim(),
@@ -2003,6 +2156,8 @@
         alert("請至少勾選一個香調分類！");
         return;
       }
+      const accordsArr = document.getElementById("mAccords").value
+        .split(/[,，、]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
       const notes = document.getElementById("mNotes").value.split("/");
       const { data: newPerfume, error: pErr } = await sb
         .from("perfumes")
@@ -2011,6 +2166,7 @@
           name: document.getElementById("mName").value.trim(),
           category: selectedCats[0],
           categories: selectedCats,
+          main_accords: accordsArr,
           top_note: notes[0]?.trim() || "—",
           middle_note: notes[1]?.trim() || "—",
           base_note: notes[2]?.trim() || "—",
