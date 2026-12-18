@@ -49,7 +49,7 @@
     }
     .btn-add:hover { opacity: 0.88; transform: translateY(-1px); }
 
-    /* 主分頁切換列（未來加新功能直接擴充這裡） */
+    /* 主分頁切換列 */
     .nav-tabs-wrap {
       max-width: 1080px; margin: 0 auto 24px; padding: 0 20px;
     }
@@ -85,7 +85,7 @@
     }
     .search-input:focus { border-color: var(--wood-dark); box-shadow: 0 0 0 3px rgba(159, 133, 107, 0.14); }
 
-    /* 我的香水櫃：小工具區（抽籤收納在這裡） */
+    /* 我的香水櫃：小工具區 */
     .cabinet-tools {
       max-width: 1080px; margin: 0 auto 20px; padding: 0 20px;
       display: none;
@@ -131,7 +131,7 @@
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* 篩選與字母列 */
+    /* 篩選與進階細分類 */
     .toolbar {
       max-width: 1080px; margin: 0 auto 12px; padding: 0 20px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
@@ -155,16 +155,6 @@
       background: var(--wood-dark); color: #fff; border-style: solid; border-color: var(--wood-dark);
     }
     .count-badge { font-size: 0.86rem; color: var(--muted); }
-
-    .alpha-bar-main { max-width: 1080px; margin: 0 auto 22px; padding: 0 20px; }
-    .alpha-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-    .alpha-btn {
-      background: var(--card-bg); border: 1px solid var(--border); color: var(--muted);
-      min-width: 28px; height: 28px; padding: 0 8px; border-radius: 8px;
-      font-size: 0.78rem; cursor: pointer; transition: all 0.15s;
-    }
-    .alpha-btn:hover { background: var(--oat); color: var(--text); }
-    .alpha-btn.active { background: var(--text); color: #fffdf9; border-color: var(--text); font-weight: 600; }
 
     /* 香水卡片 */
     .grid {
@@ -268,15 +258,16 @@
     </div>
   </header>
 
-  <!-- 兩大主分頁 -->
+  <!-- 主分頁切換 -->
   <div class="nav-tabs-wrap">
     <div class="nav-tabs">
       <button class="nav-tab active" data-view="explore">探索圖鑑</button>
       <button class="nav-tab" data-view="cabinet">我的香水櫃</button>
+      <button class="nav-tab" data-view="admin" id="adminTabBtn" style="display:none;">管理後台</button>
     </div>
   </div>
 
-  <!-- 探索圖鑑主視覺（主打搜尋） -->
+  <!-- 探索圖鑑主視覺 -->
   <section class="explore-hero" id="exploreHero">
     <div class="explore-hero-card">
       <h1>香水探索圖鑑</h1>
@@ -286,17 +277,17 @@
           type="search"
           id="searchInput"
           class="search-input"
-          placeholder="搜尋 24,000+ 瓶香水（例如：Le Labo、Aesop、Diptyque、Another 13、rose）..."
+          placeholder="搜尋 24,000+ 瓶香水（例如：Diptyque Orpheon、Le Labo 13、rose）..."
         />
       </div>
     </div>
   </section>
 
-  <!-- 我的香水櫃：小工具列（今日抽籤收在這裡！） -->
+  <!-- 我的香水櫃：小工具列 -->
   <section class="cabinet-tools" id="cabinetTools">
     <div class="tool-row">
       <button class="tool-pill" id="toggleDrawBtn">🎲 今日香氛抽籤</button>
-      <!-- 未來想加其他小工具（例如：香調統計、願望清單）可以直接加在這排 -->
+      <button class="tool-pill" id="goExploreBtn">＋ 去圖鑑收藏香水</button>
     </div>
     <div class="draw-panel" id="drawPanel">
       <div class="draw-panel-top">
@@ -327,6 +318,18 @@
   <div class="sub-filter-bar" id="subFilterBar"></div>
 
   <main class="grid" id="perfumeGrid"></main>
+
+  <!-- 管理員專用後台 -->
+  <section class="admin-panel" id="adminPanel" style="display:none; max-width:1080px; margin:0 auto; padding:0 20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+      <h2 style="font-size:1.25rem;">待審核與香水管理</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-outline" id="adminFilterPending">只看待審核</button>
+        <button class="btn-outline" id="adminShowAll">看全部（最新 30 筆）</button>
+      </div>
+    </div>
+    <div id="adminList" style="display:grid; gap:14px;"></div>
+  </section>
 
   <div class="pagination" id="paginationBar" style="display: none;">
     <button class="page-btn" id="prevPageBtn">← 上一頁</button>
@@ -401,10 +404,10 @@
         <div class="form-group">
           <label>主香調分類</label>
           <select id="mCategory">
-            <option value="皂香麝香">皂香麝香</option>
-            <option value="木質雪松">木質雪松</option>
-            <option value="花香玫瑰">花香玫瑰</option>
-            <option value="清新果香">清新果香</option>
+            <option value="皂香麝香">皂香</option>
+            <option value="木質雪松">木質</option>
+            <option value="花香玫瑰">花香</option>
+            <option value="清新果香">清新</option>
           </select>
         </div>
         <div class="form-group">
@@ -432,15 +435,21 @@
     const SUPABASE_KEY = "sb_publishable_vKXQNwFTZmnQ9ABLBE9nvw_tzWWa2ws";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const ADMIN_EMAIL = "jolinhuang617@gmail.com";
+    const isAdmin = () => currentUser && currentUser.email === ADMIN_EMAIL;
+
     function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    // 超完整常用香調中英對照字典（涵蓋絕大多數常見香調，已去除重複項目）
+    function shortCat(cat) {
+      return String(cat || "").replace(/麝香|雪松|玫瑰|果香/g, "");
+    }
+
+    // 超完整常用香調中英對照字典（已去除重複項目）
     const NOTE_DICT = {
-      // 柑橘調
       "bergamot": "佛手柑", "calabrian bergamot": "卡拉布里亞佛手柑", "sicilian bergamot": "西西里佛手柑",
       "lemon": "檸檬", "sicilian lemon": "西西里檸檬", "amalfi lemon": "阿瑪菲檸檬", "lemon verbena": "檸檬馬鞭草",
       "orange": "甜橙", "mandarin orange": "柑橘", "mandarin": "柑橘", "clementine": "克萊門汀橘",
@@ -449,7 +458,6 @@
       "neroli": "橙花油", "orange blossom": "橙花", "orange leaf": "橙葉", "petitgrain": "苦橙葉",
       "citruses": "柑橘調", "citrus notes": "柑橘調",
 
-      // 花香調
       "rose": "玫瑰", "turkish rose": "土耳其玫瑰", "bulgarian rose": "保加利亞玫瑰",
       "damask rose": "大馬士革玫瑰", "may rose": "五月玫瑰", "white rose": "白玫瑰",
       "taif rose": "塔伊夫玫瑰", "tea rose": "茶玫瑰", "rose hip": "玫瑰果", "rose water": "玫瑰水",
@@ -466,7 +474,6 @@
       "honeysuckle": "忍冬", "wisteria": "紫藤", "poppy": "罌粟花", "marigold": "萬壽菊",
       "white flowers": "白花", "white floral": "白花", "floral notes": "花香調", "yellow floral": "黃花",
 
-      // 辛香與草本調
       "pink pepper": "粉紅胡椒", "black pepper": "黑胡椒", "white pepper": "白胡椒", "sichuan pepper": "花椒",
       "pepper": "胡椒", "cardamom": "小豆蔻", "cinnamon": "肉桂", "nutmeg": "肉豆蔻",
       "clove": "丁香", "cloves": "丁香", "ginger": "生薑", "saffron": "藏紅花",
@@ -478,7 +485,6 @@
       "tarragon": "龍蒿", "artemisia": "艾草", "angelica": "當歸", "oregano": "奧勒岡",
       "cypress": "絲柏", "pine": "松樹", "pine tree": "松樹", "fir": "冷杉", "balsam fir": "香脂冷杉",
 
-      // 木質、樹脂與東方調
       "cedar": "雪松", "virginia cedar": "維吉尼亞雪松", "atlas cedar": "大西洋雪松",
       "texas cedar": "德州雪松", "white cedar": "白雪松", "white cedar extract": "白雪松萃取",
       "sandalwood": "檀香", "australian sandalwood": "澳洲檀香", "vetiver": "香根草",
@@ -496,12 +502,10 @@
       "precious woods": "珍貴木質", "dry wood": "乾燥木質",
       "tobacco": "菸草", "leather": "皮革", "suede": "麂皮", "smoke": "煙燻", "papyrus": "紙莎草",
 
-      // 麝香與合成體香
       "musk": "麝香", "white musk": "白麝香", "ambrette (musk mallow)": "黃葵籽", "ambrette": "黃葵籽",
       "iso e super": "龍涎酮", "ambroxan": "降龍涎香醚", "cetalox": "雪松醚",
       "amyl salicylate": "水楊酸戊酯", "aldehydes": "醛香", "powder": "粉香", "powdery notes": "粉香調",
 
-      // 果香調
       "pear": "梨", "nashi pear": "水梨", "apple": "蘋果", "red apple": "紅蘋果", "green apple": "青蘋果",
       "peach": "桃子", "white peach": "白桃", "nectarine": "油桃", "apricot": "杏桃",
       "plum": "李子", "fig": "無花果", "fig leaf": "無花果葉", "fig tree": "無花果樹",
@@ -512,20 +516,17 @@
       "pomegranate": "石榴", "quince": "榅桲", "rhubarb": "大黃", "rhuburb": "大黃",
       "dried fruits": "果乾", "red berries": "紅漿果", "fruity notes": "果香調",
 
-      // 綠意、茶香與水生調
       "green notes": "綠葉調", "grass": "青草", "ivy": "常春藤", "bamboo": "竹子", "fern": "蕨類",
       "green tea": "綠茶", "white tea": "白茶", "black tea": "紅茶", "tea": "茶香", "mate": "瑪黛茶",
       "sea salt": "海鹽", "salt": "鹽", "sea notes": "海洋調", "water notes": "水生調",
       "ozonic notes": "空氣臭氧調", "solar notes": "陽光調", "rain notes": "雨水調", "mineral notes": "礦物調",
 
-      // 美食調
       "honey": "蜂蜜", "beeswax": "蜂蠟", "caramel": "焦糖", "sugar": "糖",
       "chocolate": "巧克力", "dark chocolate": "黑巧克力", "cacao": "可可", "praline": "果仁糖",
       "coffee": "咖啡", "almond": "杏仁", "bitter almond": "苦杏仁", "hazelnut": "榛果",
       "milk": "牛奶", "whipped cream": "鮮奶油", "rum": "蘭姆酒", "cognac": "干邑白蘭地", "liquor": "烈酒"
     };
 
-    // 模糊字根備用表（如果精準查不到，就拆字根翻譯，避免大片英文出現）
     const NOTE_ROOTS = [
       ["vanilla", "香草"], ["vanille", "香草"], ["rose", "玫瑰"], ["jasmine", "茉莉"],
       ["cedar", "雪松"], ["sandalwood", "檀香"], ["musk", "麝香"], ["amber", "琥珀"],
@@ -544,7 +545,6 @@
       return str.split(",").map(raw => {
         const clean = raw.trim().toLowerCase();
         if (NOTE_DICT[clean]) return NOTE_DICT[clean];
-        // 找不到完全符合的，就用字根模糊比對
         for (const [root, zh] of NOTE_ROOTS) {
           if (clean.includes(root)) return zh;
         }
@@ -552,12 +552,6 @@
       }).join("、");
     }
 
-    let currentView = "explore"; // "explore" 或 "cabinet"
-    let currentUser = null;
-    let totalCatalogCount = 0;
-    let myCabinet = [];
-    let currentCategory = "全部";
-    // 大分類 → 進階細分類（關鍵字同時比對中英文前中後調）
     const SUB_CATEGORIES = {
       "皂香麝香": [
         { label: "白麝香", kw: "musk" },
@@ -593,8 +587,44 @@
       ]
     };
 
+    let currentView = "explore";
+    let currentUser = null;
+    let totalCatalogCount = 0;
+    let myCabinet = [];
+    let currentCategory = "全部";
     let currentSubKw = "";
+    let currentMood = "全部";
+    let searchQuery = "";
+    let currentPage = 1;
+    const PAGE_SIZE = 12;
+
+    const grid = document.getElementById("perfumeGrid");
     const subFilterBar = document.getElementById("subFilterBar");
+    const cabinetCount = document.getElementById("cabinetCount");
+    const userBadge = document.getElementById("userBadge");
+    const authBtn = document.getElementById("authBtn");
+    const searchInput = document.getElementById("searchInput");
+    const exploreHero = document.getElementById("exploreHero");
+    const cabinetTools = document.getElementById("cabinetTools");
+    const adminPanel = document.getElementById("adminPanel");
+    const adminList = document.getElementById("adminList");
+    const drawPanel = document.getElementById("drawPanel");
+    const toggleDrawBtn = document.getElementById("toggleDrawBtn");
+    const drawResult = document.getElementById("drawResult");
+    const paginationBar = document.getElementById("paginationBar");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const pageInfo = document.getElementById("pageInfo");
+
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+    const editModalHeading = document.getElementById("editModalHeading");
+    const editSubmitBtn = document.getElementById("editSubmitBtn");
+    const editCabinetId = document.getElementById("editCabinetId");
+    const collectPerfumeId = document.getElementById("collectPerfumeId");
+    const editPerfumeTitle = document.getElementById("editPerfumeTitle");
+    const editRating = document.getElementById("editRating");
+    const editReview = document.getElementById("editReview");
 
     function renderSubFilters(category) {
       const list = SUB_CATEGORIES[category];
@@ -614,50 +644,16 @@
         btn.addEventListener("click", () => {
           const already = btn.classList.contains("active");
           subFilterBar.querySelectorAll(".sub-filter-btn").forEach(b => b.classList.remove("active"));
-          if (already) {
-            currentSubKw = "";
-          } else {
-            btn.classList.add("active");
-            currentSubKw = item.kw;
-          }
+          if (already) currentSubKw = "";
+          else { btn.classList.add("active"); currentSubKw = item.kw; }
           currentPage = 1;
           renderCards();
         });
         subFilterBar.appendChild(btn);
       });
     }
-    let currentMood = "全部";
-    let searchQuery = "";
-    let mainBrandLetter = "";
-    let currentPage = 1;
-    const PAGE_SIZE = 12;
 
-    const grid = document.getElementById("perfumeGrid");
-    const cabinetCount = document.getElementById("cabinetCount");
-    const userBadge = document.getElementById("userBadge");
-    const authBtn = document.getElementById("authBtn");
-    const searchInput = document.getElementById("searchInput");
-    const exploreHero = document.getElementById("exploreHero");
-    const cabinetTools = document.getElementById("cabinetTools");
-    const drawPanel = document.getElementById("drawPanel");
-    const toggleDrawBtn = document.getElementById("toggleDrawBtn");
-    const drawResult = document.getElementById("drawResult");
-    const paginationBar = document.getElementById("paginationBar");
-    const prevPageBtn = document.getElementById("prevPageBtn");
-    const nextPageBtn = document.getElementById("nextPageBtn");
-    const pageInfo = document.getElementById("pageInfo");
-
-    const editModal = document.getElementById("editModal");
-    const editForm = document.getElementById("editForm");
-    const editModalHeading = document.getElementById("editModalHeading");
-    const editSubmitBtn = document.getElementById("editSubmitBtn");
-    const editCabinetId = document.getElementById("editCabinetId");
-    const collectPerfumeId = document.getElementById("collectPerfumeId");
-    const editPerfumeTitle = document.getElementById("editPerfumeTitle");
-    const editRating = document.getElementById("editRating");
-    const editReview = document.getElementById("editReview");
-
-    // 分頁切換：探索圖鑑 / 我的香水櫃
+    // 主分頁切換
     document.querySelectorAll(".nav-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         const target = tab.dataset.view;
@@ -666,6 +662,8 @@
           authModal.classList.add("open");
           return;
         }
+        if (target === "admin" && !isAdmin()) return;
+
         currentView = target;
         document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
         tab.classList.add("active");
@@ -673,16 +671,35 @@
         if (currentView === "explore") {
           exploreHero.style.display = "block";
           cabinetTools.style.display = "none";
-        } else {
+          adminPanel.style.display = "none";
+          grid.style.display = "grid";
+          document.querySelector(".toolbar").style.display = "flex";
+        } else if (currentView === "cabinet") {
           exploreHero.style.display = "none";
           cabinetTools.style.display = "block";
+          adminPanel.style.display = "none";
+          grid.style.display = "grid";
+          document.querySelector(".toolbar").style.display = "flex";
+        } else if (currentView === "admin") {
+          exploreHero.style.display = "none";
+          cabinetTools.style.display = "none";
+          document.querySelector(".toolbar").style.display = "none";
+          subFilterBar.classList.remove("open");
+          grid.style.display = "none";
+          paginationBar.style.display = "none";
+          adminPanel.style.display = "block";
+          renderAdminPanel();
+          return;
         }
         currentPage = 1;
         renderCards();
       });
     });
 
-    // 展開／收合「今日香氛抽籤」小工具
+    document.getElementById("goExploreBtn").addEventListener("click", () => {
+      document.querySelector('.nav-tab[data-view="explore"]').click();
+    });
+
     toggleDrawBtn.addEventListener("click", () => {
       const isOpen = drawPanel.classList.toggle("open");
       toggleDrawBtn.classList.toggle("active", isOpen);
@@ -699,15 +716,18 @@
 
     sb.auth.onAuthStateChange(async (_event, session) => {
       currentUser = session?.user || null;
-      if (!currentUser && currentView === "cabinet") {
+      if (!currentUser && (currentView === "cabinet" || currentView === "admin")) {
         currentView = "explore";
         document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.view === "explore"));
         exploreHero.style.display = "block";
         cabinetTools.style.display = "none";
+        adminPanel.style.display = "none";
+        grid.style.display = "grid";
+        document.querySelector(".toolbar").style.display = "flex";
       }
       updateAuthUI();
       await loadMyCabinet();
-      await renderCards();
+      if (currentView !== "admin") await renderCards();
     });
 
     function updateAuthUI() {
@@ -718,6 +738,7 @@
         userBadge.textContent = "未登入";
         authBtn.textContent = "登入 / 註冊";
       }
+      document.getElementById("adminTabBtn").style.display = isAdmin() ? "inline-block" : "none";
     }
 
     async function fetchTotalCatalogCount() {
@@ -748,8 +769,11 @@
         query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
       }
       if (q) {
-        const pattern = `%${q}%`;
-        query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
+        const keywords = q.split(/\s+/).filter(Boolean);
+        keywords.forEach(kw => {
+          const pattern = `%${kw}%`;
+          query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
+        });
       }
       const { data, count, error } = await query.order("brand", { ascending: true }).range(from, to);
       if (error) { console.error("查詢公開總表失敗:", error); return { items: [], total: 0 }; }
@@ -770,9 +794,11 @@
       if (currentView === "cabinet") {
         const allList = getMyDisplayList();
         const filtered = allList.filter(p => {
-          const matchCategory = currentCategory === "全部" || p.category === currentCategory;
-          if (!matchCategory) return false;
-          if (mainBrandLetter && !String(p.brand).toUpperCase().startsWith(mainBrandLetter)) return false;
+          if (currentCategory !== "全部" && p.category !== currentCategory) return false;
+          if (currentSubKw) {
+            const hay = `${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""}`.toLowerCase();
+            if (!hay.includes(currentSubKw)) return false;
+          }
           return true;
         });
         totalFiltered = filtered.length;
@@ -796,7 +822,7 @@
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">${
           currentView === "cabinet"
             ? "你的香水櫃目前沒有符合條件的香水，去「探索圖鑑」按「+ 收藏」吧！"
-            : "找不到符合條件的香水，試試換個字母或關鍵字吧！"
+            : "找不到符合條件的香水，試試換個關鍵字吧！"
         }</p>`;
         return;
       }
@@ -824,7 +850,7 @@
           <div class="flip-card-inner">
             <div class="flip-card-front">
               <div>
-                <span class="note-tag">${esc(p.category)}</span>
+                <span class="note-tag">${esc(shortCat(p.category))}</span>
                 ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
                 <div class="perfume-brand">${esc(p.brand)}</div>
                 <div class="perfume-name">${esc(p.name)}</div>
@@ -852,7 +878,6 @@
           </div>
         `;
 
-        // 探索頁：一鍵收藏
         const collectBtn = card.querySelector(".btn-collect");
         if (collectBtn) {
           collectBtn.addEventListener("click", (e) => {
@@ -873,7 +898,6 @@
           });
         }
 
-        // 香水櫃：編輯
         const editBtn = card.querySelector(".btn-edit");
         if (editBtn) {
           editBtn.addEventListener("click", (e) => {
@@ -889,7 +913,6 @@
           });
         }
 
-        // 香水櫃：移出
         const removeBtn = card.querySelector(".btn-remove");
         if (removeBtn) {
           removeBtn.addEventListener("click", async (e) => {
@@ -914,7 +937,96 @@
       }
     }
 
-    // 儲存「編輯」或「新增收藏」
+    // 管理員後台
+    let adminOnlyPending = true;
+    async function renderAdminPanel() {
+      if (!isAdmin()) return;
+      adminList.innerHTML = `<p style="color:var(--muted);">載入中...</p>`;
+
+      let query = sb.from("perfumes").select("*").order("created_at", { ascending: false }).limit(30);
+      if (adminOnlyPending) query = query.eq("status", "pending");
+
+      const { data, error } = await query;
+      if (error) { adminList.innerHTML = `<p style="color:#b34f4f;">讀取失敗：${esc(error.message)}</p>`; return; }
+      if (!data || data.length === 0) {
+        adminList.innerHTML = `<p style="color:var(--muted);">${adminOnlyPending ? "目前沒有待審核的香水！" : "查無資料。"}</p>`;
+        return;
+      }
+
+      adminList.innerHTML = "";
+      data.forEach(p => {
+        const box = document.createElement("div");
+        box.style.cssText = "background:var(--card-bg); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--shadow);";
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="font-size:1.05rem;">${esc(p.brand)} — ${esc(p.name)}</strong>
+              <span class="${p.status === 'pending' ? 'pending-tag' : 'note-tag'}" style="margin-left:8px;">
+                ${p.status === 'pending' ? '待審核' : '已公開'}
+              </span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              ${p.status === 'pending' ? `<button class="btn-add" data-act="approve" style="padding:6px 14px;">通過公開</button>` : ``}
+              <button class="btn-outline" data-act="save" style="padding:6px 14px;">儲存修改</button>
+              <button class="btn-remove" data-act="delete" style="color:#b34f4f; border:1px solid #e6caca; border-radius:999px; padding:6px 14px;">刪除</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; font-size:0.85rem;">
+            <div><label style="color:var(--muted);">品牌</label><input class="adm-brand" value="${esc(p.brand)}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
+            <div><label style="color:var(--muted);">香水名</label><input class="adm-name" value="${esc(p.name)}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
+            <div><label style="color:var(--muted);">分類</label>
+              <select class="adm-cat" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
+                <option value="皂香麝香" ${p.category === '皂香麝香' ? 'selected' : ''}>皂香</option>
+                <option value="木質雪松" ${p.category === '木質雪松' ? 'selected' : ''}>木質</option>
+                <option value="花香玫瑰" ${p.category === '花香玫瑰' ? 'selected' : ''}>花香</option>
+                <option value="清新果香" ${p.category === '清新果香' ? 'selected' : ''}>清新</option>
+              </select>
+            </div>
+            <div><label style="color:var(--muted);">前調</label><input class="adm-top" value="${esc(p.top_note || '')}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
+            <div><label style="color:var(--muted);">中調</label><input class="adm-mid" value="${esc(p.middle_note || '')}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
+            <div><label style="color:var(--muted);">後調</label><input class="adm-base" value="${esc(p.base_note || '')}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
+          </div>
+        `;
+
+        const getFields = () => ({
+          brand: box.querySelector(".adm-brand").value.trim(),
+          name: box.querySelector(".adm-name").value.trim(),
+          category: box.querySelector(".adm-cat").value,
+          top_note: box.querySelector(".adm-top").value.trim(),
+          middle_note: box.querySelector(".adm-mid").value.trim(),
+          base_note: box.querySelector(".adm-base").value.trim()
+        });
+
+        box.querySelector('[data-act="save"]').addEventListener("click", async () => {
+          const { error } = await sb.from("perfumes").update(getFields()).eq("id", p.id);
+          if (error) alert("儲存失敗：" + error.message);
+          else { alert("已更新香調與描述！"); renderAdminPanel(); }
+        });
+
+        const approveBtn = box.querySelector('[data-act="approve"]');
+        if (approveBtn) {
+          approveBtn.addEventListener("click", async () => {
+            const { error } = await sb.from("perfumes").update({ ...getFields(), status: "approved" }).eq("id", p.id);
+            if (error) alert("審核失敗：" + error.message);
+            else { alert("已通過並公開到圖鑑！"); await fetchTotalCatalogCount(); renderAdminPanel(); }
+          });
+        }
+
+        box.querySelector('[data-act="delete"]').addEventListener("click", async () => {
+          if (!confirm(`確定要永久刪除「${p.brand} — ${p.name}」嗎？`)) return;
+          const { error } = await sb.from("perfumes").delete().eq("id", p.id);
+          if (error) alert("刪除失敗：" + error.message);
+          else { await fetchTotalCatalogCount(); renderAdminPanel(); }
+        });
+
+        adminList.appendChild(box);
+      });
+    }
+
+    document.getElementById("adminFilterPending").addEventListener("click", () => { adminOnlyPending = true; renderAdminPanel(); });
+    document.getElementById("adminShowAll").addEventListener("click", () => { adminOnlyPending = false; renderAdminPanel(); });
+
+    // 編輯 / 收藏 Modal
     document.getElementById("closeEditBtn").addEventListener("click", () => editModal.classList.remove("open"));
     editModal.addEventListener("click", (e) => { if (e.target === editModal) editModal.classList.remove("open"); });
 
@@ -1031,7 +1143,7 @@
       await renderCards();
     });
 
-    // 今日香氛抽籤（只抽自己櫃子裡的）
+    // 今日香氛抽籤
     document.querySelectorAll(".mood-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
@@ -1049,18 +1161,19 @@
       const pick = pool[Math.floor(Math.random() * pool.length)];
       drawResult.style.display = "block";
       drawResult.innerHTML = `
-        <div class="brand-sub">${esc(pick.brand)}・${esc(pick.category)}</div>
+        <div class="brand-sub">${esc(pick.brand)}・${esc(shortCat(pick.category))}</div>
         <h3>今天就噴「${esc(pick.name)}」吧！</h3>
         <p style="margin-bottom:0; font-size:0.88rem;">${esc(pick.review || "願這份香氣陪你度過舒服的一天。")}</p>
       `;
     });
 
+    // 第一層大分類按鈕
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentCategory = btn.dataset.category;
-        renderSubFilters(currentCategory); // 展開對應的細分類
+        renderSubFilters(currentCategory);
         currentPage = 1;
         renderCards();
       });
