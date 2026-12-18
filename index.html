@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+  <link rel="icon" href="data:," />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SCENT ARCHIVE｜香水探索圖鑑與雲端香水櫃</title>
@@ -783,13 +784,6 @@
       return str.split(",").map(translateSingleNote).filter(Boolean).join("、");
     }
 
-    // 建立中文→英文反查（避雷 / 手動補充用）
-    const ZH_TO_EN = {};
-    Object.entries(NOTE_DICT).forEach(([en, zh]) => {
-      if (!ZH_TO_EN[zh]) ZH_TO_EN[zh] = new Set();
-      ZH_TO_EN[zh].add(coreNoteKey(en));
-    });
-
     const ORIGIN_PREFIX_RE = /^(calabrian|sicilian|amalfi|turkish|bulgarian|damask|may|taif|centifolia|egyptian|virginia|atlas|texas|australian|haitian|madagascar|tahitian|bourbon|indian|indonesian|french|italian|spanish|moroccan|chinese|japanese|nashi|grasse|guatemalan|paraguayan|cyprian|somali)\s+/;
 
     function coreNoteKey(raw) {
@@ -797,6 +791,13 @@
       s = s.replace(ORIGIN_PREFIX_RE, "").trim();
       return s;
     }
+
+    // 建立中文→英文反查（避雷 / 手動補充用）
+    const ZH_TO_EN = {};
+    Object.entries(NOTE_DICT).forEach(([en, zh]) => {
+      if (!ZH_TO_EN[zh]) ZH_TO_EN[zh] = new Set();
+      ZH_TO_EN[zh].add(coreNoteKey(en));
+    });
 
     function splitNoteTokens(str) {
       if (!str || str === "—") return [];
