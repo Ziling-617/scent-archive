@@ -306,6 +306,30 @@
       display: inline-block; background: var(--oat); color: var(--text);
       font-size: 0.76rem; padding: 3px 11px; border-radius: 999px; margin-bottom: 10px;
     }
+    .tag-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 10px;
+    }
+    .tag-row .note-tag,
+    .tag-row .gender-tag,
+    .tag-row .match-score-pill,
+    .tag-row .pending-tag {
+      margin: 0;
+    }
+    .cat-checks {
+      display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px;
+    }
+    .cat-check-item {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.84rem; cursor: pointer;
+      user-select: none; transition: all 0.15s;
+    }
+    .cat-check-item:has(input:checked) {
+      background: var(--wood-dark); color: #fffdf9; border-color: var(--wood-dark);
+    }
+    .cat-check-item input {
+      width: auto; margin: 0; accent-color: var(--wood-dark);
+    }
     .pending-tag {
       display: inline-block; background: #f3e2d3; color: #9c5b2f;
       font-size: 0.72rem; padding: 2px 9px; border-radius: 999px; margin-left: 6px;
@@ -614,13 +638,13 @@
           <input type="text" id="mName" required placeholder="例如：Memories" />
         </div>
         <div class="form-group">
-          <label>主香調分類</label>
-          <select id="mCategory">
-            <option value="皂香麝香">皂香</option>
-            <option value="木質雪松">木質</option>
-            <option value="花香玫瑰">花香</option>
-            <option value="清新果香">清新</option>
-          </select>
+          <label>香調分類（可複選，至少選一項）</label>
+          <div class="cat-checks">
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="皂香麝香" checked /> 皂香</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="木質雪松" /> 木質</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="花香玫瑰" /> 花香</label>
+            <label class="cat-check-item"><input type="checkbox" name="mCategories" value="清新果香" /> 清新</label>
+          </div>
         </div>
         <div class="form-group">
           <label>適用性別</label>
@@ -666,6 +690,14 @@
 
     function shortCat(cat) {
       return String(cat || "").replace(/麝香|雪松|玫瑰|果香/g, "");
+    }
+    function getCategories(p) {
+      if (Array.isArray(p?.categories) && p.categories.length > 0) return p.categories;
+      return p?.category ? [p.category] : [];
+    }
+
+    function formatCats(p) {
+      return getCategories(p).map(shortCat).filter(Boolean).join("・");
     }
 
     function genderLabel(g) {
@@ -971,9 +1003,9 @@
           weight = r >= 4.5 ? 3 : r >= 3.5 ? 2 : 1;
         }
         usedCount++;
-        if (p.category) {
-          cabinetTopCats.set(p.category, (cabinetTopCats.get(p.category) || 0) + weight);
-        }
+        getCategories(p).forEach(cat => {
+          cabinetTopCats.set(cat, (cabinetTopCats.get(cat) || 0) + weight);
+        });
         const pNotes = buildPerfumeNoteWeights(p);
         pNotes.forEach((layerW, core) => {
           noteScores.set(core, (noteScores.get(core) || 0) + weight * layerW);
@@ -1055,8 +1087,11 @@
       refSelectedCard.innerHTML = `
         <div class="ref-selected-top">
           <div>
-            <span class="note-tag" style="margin-bottom:4px;">基準香水</span>
-            ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ""}
+            <div class="tag-row" style="margin-bottom:4px;">
+              <span class="note-tag">基準香水</span>
+              ${getCategories(p).map(c => `<span class="note-tag">${esc(shortCat(c))}</span>`).join("")}
+              ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ""}
+            </div>
             <div style="font-size:1rem; font-weight:600;">${esc(p.brand)} — ${esc(p.name)}</div>
           </div>
           <button type="button" class="btn-outline" id="clearRefBtn" style="padding:3px 10px; font-size:0.74rem;">換一瓶</button>
@@ -1213,7 +1248,7 @@
       ]).join(",");
 
       let query = sb.from("perfumes").select("*").eq("status", "approved").or(orExpr);
-      if (currentCategory !== "全部") query = query.eq("category", currentCategory);
+      if (currentCategory !== "全部") query = query.contains("categories", [currentCategory]);
       if (currentSubKw) {
         const sk = `%${currentSubKw}%`;
         query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
@@ -1274,7 +1309,9 @@
         if (mode === "similar") {
           const union = refTotalWeight + candTotalWeight - sharedWeight;
           let sim = union > 0 ? sharedWeight / union : 0;
-          if (selectedRefPerfume.category && p.category === selectedRefPerfume.category) sim += 0.06;
+          const refCats = new Set(getCategories(selectedRefPerfume));
+          const sharedCatCount = getCategories(p).filter(c => refCats.has(c)).length;
+          if (sharedCatCount > 0) sim += Math.min(0.08, sharedCatCount * 0.04);
           sim = Math.min(0.99, sim);
           simPct = Math.round(sim * 100);
           score = sim;
@@ -1282,7 +1319,7 @@
           // 依香水櫃推薦：兼顧命中權重與整體比例（避免 25 個香調的大雜燴霸榜）
           const norm = Math.sqrt(Math.max(1, candTotalWeight));
           let catBoost = 0;
-          if (p.category && cabinetTopCats.has(p.category)) catBoost = 0.25;
+          if (getCategories(p).some(c => cabinetTopCats.has(c))) catBoost = 0.25;
           score = sharedWeight / norm + catBoost;
           simPct = Math.min(98, Math.round((matchedLabels.length / Math.max(1, refWeightMap.size)) * 100));
         }
@@ -1346,7 +1383,7 @@
       if (!q) { refAutocomplete.classList.remove("open"); return; }
       refSearchTimer = setTimeout(async () => {
         let query = sb.from("perfumes")
-          .select("id, brand, name, category, gender, top_note, middle_note, base_note, lasting, season")
+        .select("id, brand, name, category, categories, gender, top_note, middle_note, base_note, lasting, season")
           .eq("status", "approved");
         q.split(/\s+/).filter(Boolean).forEach(kw => {
           const safeKw = kw.replace(/[,%."*\\()]/g, "");
@@ -1364,7 +1401,7 @@
           row.className = "ref-item";
           row.innerHTML = `
             <div class="ref-item-title">${esc(p.brand)} — ${esc(p.name)}</div>
-            <div class="ref-item-sub">${esc(shortCat(p.category))}${p.gender ? " · " + esc(genderLabel(p.gender)) : ""}</div>
+            <div class="ref-item-sub">${esc(formatCats(p))}${p.gender ? " · " + esc(genderLabel(p.gender)) : ""}</div>
           `;
           row.addEventListener("click", () => {
             selectRefPerfume(p);
@@ -1524,7 +1561,7 @@
       const to = from + PAGE_SIZE - 1;
 
       let query = sb.from("perfumes").select("*", { count: "exact" }).eq("status", "approved");
-      if (currentCategory !== "全部") query = query.eq("category", currentCategory);
+      if (currentCategory !== "全部") query = query.contains("categories", [currentCategory]);
       if (currentSubKw) {
         const sk = `%${currentSubKw}%`;
         query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
@@ -1558,7 +1595,7 @@
       if (currentView === "cabinet") {
         const allList = getMyDisplayList();
         const filtered = allList.filter(p => {
-          if (currentCategory !== "全部" && p.category !== currentCategory) return false;
+          if (currentCategory !== "全部" && !getCategories(p).includes(currentCategory)) return false;
           if (currentSubKw) {
             const hay = `${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""}`.toLowerCase();
             if (!hay.includes(currentSubKw)) return false;
@@ -1629,10 +1666,12 @@
           <div class="flip-card-inner">
             <div class="flip-card-front">
               <div>
-                <span class="note-tag">${esc(shortCat(p.category))}</span>
-                ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ``}
-                ${simBadgeHtml}
-                ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
+                <div class="tag-row">
+                  ${getCategories(p).map(c => `<span class="note-tag">${esc(shortCat(c))}</span>`).join("")}
+                  ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ``}
+                  ${simBadgeHtml}
+                  ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
+                </div>
                 <div class="perfume-brand">${esc(p.brand)}</div>
                 <div class="perfume-name">${esc(p.name)}</div>
                 <div class="rating">${currentView === "cabinet" && p.rating ? `★ ${esc(p.rating)} / 5` : "點擊翻看香調"}</div>
@@ -1775,13 +1814,16 @@
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; font-size:0.85rem;">
             <div><label style="color:var(--muted);">品牌</label><input class="adm-brand" value="${esc(p.brand)}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
             <div><label style="color:var(--muted);">香水名</label><input class="adm-name" value="${esc(p.name)}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
-            <div><label style="color:var(--muted);">分類</label>
-              <select class="adm-cat" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
-                <option value="皂香麝香" ${p.category === '皂香麝香' ? 'selected' : ''}>皂香</option>
-                <option value="木質雪松" ${p.category === '木質雪松' ? 'selected' : ''}>木質</option>
-                <option value="花香玫瑰" ${p.category === '花香玫瑰' ? 'selected' : ''}>花香</option>
-                <option value="清新果香" ${p.category === '清新果香' ? 'selected' : ''}>清新</option>
-              </select>
+            <div style="grid-column: 1 / -1;">
+              <label style="color:var(--muted); display:block; margin-bottom:4px;">分類（可複選）</label>
+              <div class="cat-checks">
+                ${["皂香麝香", "木質雪松", "花香玫瑰", "清新果香"].map(cat => `
+                  <label class="cat-check-item">
+                    <input type="checkbox" class="adm-cat-check" value="${cat}" ${getCategories(p).includes(cat) ? "checked" : ""} />
+                    ${shortCat(cat)}
+                  </label>
+                `).join("")}
+              </div>
             </div>
             <div><label style="color:var(--muted);">性別</label>
               <select class="adm-gender" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
@@ -1796,18 +1838,28 @@
           </div>
         `;
 
-        const getFields = () => ({
-          brand: box.querySelector(".adm-brand").value.trim(),
-          name: box.querySelector(".adm-name").value.trim(),
-          category: box.querySelector(".adm-cat").value,
-          gender: box.querySelector(".adm-gender").value,
-          top_note: box.querySelector(".adm-top").value.trim(),
-          middle_note: box.querySelector(".adm-mid").value.trim(),
-          base_note: box.querySelector(".adm-base").value.trim()
-        });
+        const getFields = () => {
+          const selectedCats = Array.from(box.querySelectorAll(".adm-cat-check:checked")).map(el => el.value);
+          if (selectedCats.length === 0) {
+            alert("請至少保留一個香調分類！");
+            return null;
+          }
+          return {
+            brand: box.querySelector(".adm-brand").value.trim(),
+            name: box.querySelector(".adm-name").value.trim(),
+            category: selectedCats[0],
+            categories: selectedCats,
+            gender: box.querySelector(".adm-gender").value,
+            top_note: box.querySelector(".adm-top").value.trim(),
+            middle_note: box.querySelector(".adm-mid").value.trim(),
+            base_note: box.querySelector(".adm-base").value.trim()
+          };
+        };
 
         box.querySelector('[data-act="save"]').addEventListener("click", async () => {
-          const { error } = await sb.from("perfumes").update(getFields()).eq("id", p.id);
+          const fields = getFields();
+          if (!fields) return;
+          const { error } = await sb.from("perfumes").update(fields).eq("id", p.id);
           if (error) alert("儲存失敗：" + error.message);
           else { alert("已更新香調與描述！"); renderAdminPanel(); }
         });
@@ -1815,7 +1867,9 @@
         const approveBtn = box.querySelector('[data-act="approve"]');
         if (approveBtn) {
           approveBtn.addEventListener("click", async () => {
-            const { error } = await sb.from("perfumes").update({ ...getFields(), status: "approved" }).eq("id", p.id);
+            const fields = getFields();
+            if (!fields) return;
+            const { error } = await sb.from("perfumes").update({ ...fields, status: "approved" }).eq("id", p.id);
             if (error) alert("審核失敗：" + error.message);
             else { alert("已通過並公開到圖鑑！"); await fetchTotalCatalogCount(); renderAdminPanel(); }
           });
@@ -1933,13 +1987,20 @@
 
     document.getElementById("manualForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const selectedCats = Array.from(document.querySelectorAll('input[name="mCategories"]:checked'))
+        .map(el => el.value);
+      if (selectedCats.length === 0) {
+        alert("請至少勾選一個香調分類！");
+        return;
+      }
       const notes = document.getElementById("mNotes").value.split("/");
       const { data: newPerfume, error: pErr } = await sb
         .from("perfumes")
         .insert({
           brand: document.getElementById("mBrand").value.trim(),
           name: document.getElementById("mName").value.trim(),
-          category: document.getElementById("mCategory").value,
+          category: selectedCats[0],
+          categories: selectedCats,
           top_note: notes[0]?.trim() || "—",
           middle_note: notes[1]?.trim() || "—",
           base_note: notes[2]?.trim() || "—",
@@ -1980,7 +2041,7 @@
       const pick = pool[Math.floor(Math.random() * pool.length)];
       drawResult.style.display = "block";
       drawResult.innerHTML = `
-        <div class="brand-sub">${esc(pick.brand)}・${esc(shortCat(pick.category))}</div>
+        <div class="brand-sub">${esc(pick.brand)}・${esc(formatCats(pick))}</div>
         <h3>今天就噴「${esc(pick.name)}」吧！</h3>
         <p style="margin-bottom:0; font-size:0.88rem;">${esc(pick.review || "願這份香氣陪你度過舒服的一天。")}</p>
       `;
