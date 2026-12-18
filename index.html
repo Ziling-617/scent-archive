@@ -203,6 +203,21 @@
     .btn-remove { background: transparent; border: none; color: #b5a79a; font-size: 0.8rem; cursor: pointer; }
     .btn-remove:hover { color: #b34f4f; text-decoration: underline; }
     .flip-hint { font-size: 0.76rem; color: var(--muted); }
+    .gender-tag {
+      display: inline-block; background: #ede6dc; color: var(--muted);
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+    }
+    .btn-similar {
+      background: var(--oat); color: var(--text); border: 1px solid var(--wood);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; cursor: pointer;
+      margin-top: 8px; transition: all 0.2s; align-self: flex-start;
+    }
+    .btn-similar:hover { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
+    .gender-select {
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; font-family: inherit;
+      cursor: pointer; outline: none;
+    }
 
     .pyramid p { margin-bottom: 5px; }
     .pyramid strong { color: var(--wood-dark); }
@@ -311,6 +326,12 @@
       <button class="filter-btn" data-category="木質雪松">木質</button>
       <button class="filter-btn" data-category="花香玫瑰">花香</button>
       <button class="filter-btn" data-category="清新果香">清新</button>
+      <select id="genderFilter" class="gender-select">
+        <option value="全部">性別：全部</option>
+        <option value="women">女香</option>
+        <option value="men">男香</option>
+        <option value="unisex">中性香</option>
+      </select>
     </div>
     <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
@@ -411,6 +432,14 @@
           </select>
         </div>
         <div class="form-group">
+          <label>適用性別</label>
+          <select id="mGender">
+            <option value="unisex">中性香</option>
+            <option value="women">女香</option>
+            <option value="men">男香</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label>香調（以 / 分隔：前調 / 中調 / 後調）</label>
           <input type="text" id="mNotes" placeholder="例如：佛手柑 / 白茶 / 雪松" />
         </div>
@@ -447,6 +476,14 @@
     function shortCat(cat) {
       return String(cat || "").replace(/麝香|雪松|玫瑰|果香/g, "");
     }
+
+    function genderLabel(g) {
+      if (g === "women") return "女香";
+      if (g === "men") return "男香";
+      if (g === "unisex") return "中性";
+      return "";
+    }
+    let currentGender = "全部";
 
     // 超完整常用香調中英對照字典（已去除重複項目）
     const NOTE_DICT = {
@@ -764,6 +801,7 @@
 
       let query = sb.from("perfumes").select("*", { count: "exact" }).eq("status", "approved");
       if (currentCategory !== "全部") query = query.eq("category", currentCategory);
+      if (currentGender !== "全部") query = query.eq("gender", currentGender);
       if (currentSubKw) {
         const sk = `%${currentSubKw}%`;
         query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
@@ -795,6 +833,7 @@
         const allList = getMyDisplayList();
         const filtered = allList.filter(p => {
           if (currentCategory !== "全部" && p.category !== currentCategory) return false;
+          if (currentGender !== "全部" && (p.gender || "unisex") !== currentGender) return false;
           if (currentSubKw) {
             const hay = `${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""}`.toLowerCase();
             if (!hay.includes(currentSubKw)) return false;
@@ -851,6 +890,7 @@
             <div class="flip-card-front">
               <div>
                 <span class="note-tag">${esc(shortCat(p.category))}</span>
+                ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ``}
                 ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
                 <div class="perfume-brand">${esc(p.brand)}</div>
                 <div class="perfume-name">${esc(p.name)}</div>
@@ -869,6 +909,7 @@
                 <p><strong>留香：</strong>${esc(p.lasting || "依個人膚質（約 4-8 小時）")}</p>
                 <p><strong>季節：</strong>${esc(p.season || "四季皆宜")}</p>
               </div>
+              <button class="btn-similar" data-pid="${esc(p.id)}">✨ 找相似香</button>
               <div class="review">${
                 currentView === "cabinet"
                   ? (p.review ? `「${esc(p.review)}」` : "「尚未填寫短評」")
@@ -920,6 +961,34 @@
             await sb.from("user_cabinet").delete().eq("id", removeBtn.dataset.cid);
             await loadMyCabinet();
             await renderCards();
+          });
+        }
+
+        const similarBtn = card.querySelector(".btn-similar");
+        if (similarBtn) {
+          similarBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const pool = [p.middle_note, p.base_note, p.top_note]
+              .filter(n => n && n !== "—")
+              .join(",")
+              .split(",")
+              .map(s => s.trim())
+              .filter(Boolean);
+            const kw = pool.slice(0, 2).join(" ");
+            if (!kw) { alert("這瓶香水沒有足夠的香調資料可以比對喔！"); return; }
+            searchQuery = kw;
+            searchInput.value = kw;
+            currentCategory = "全部";
+            currentSubKw = "";
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.category === "全部"));
+            renderSubFilters("全部");
+            if (currentView !== "explore") {
+              document.querySelector('.nav-tab[data-view="explore"]').click();
+            } else {
+              currentPage = 1;
+              renderCards();
+            }
+            window.scrollTo({ top: document.querySelector(".explore-hero").offsetTop - 10, behavior: "smooth" });
           });
         }
 
@@ -982,6 +1051,13 @@
                 <option value="清新果香" ${p.category === '清新果香' ? 'selected' : ''}>清新</option>
               </select>
             </div>
+            <div><label style="color:var(--muted);">性別</label>
+              <select class="adm-gender" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
+                <option value="unisex" ${(p.gender || 'unisex') === 'unisex' ? 'selected' : ''}>中性香</option>
+                <option value="women" ${p.gender === 'women' ? 'selected' : ''}>女香</option>
+                <option value="men" ${p.gender === 'men' ? 'selected' : ''}>男香</option>
+              </select>
+            </div>
             <div><label style="color:var(--muted);">前調</label><input class="adm-top" value="${esc(p.top_note || '')}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
             <div><label style="color:var(--muted);">中調</label><input class="adm-mid" value="${esc(p.middle_note || '')}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
             <div><label style="color:var(--muted);">後調</label><input class="adm-base" value="${esc(p.base_note || '')}" style="width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:8px;"></div>
@@ -992,6 +1068,7 @@
           brand: box.querySelector(".adm-brand").value.trim(),
           name: box.querySelector(".adm-name").value.trim(),
           category: box.querySelector(".adm-cat").value,
+          gender: box.querySelector(".adm-gender").value,
           top_note: box.querySelector(".adm-top").value.trim(),
           middle_note: box.querySelector(".adm-mid").value.trim(),
           base_note: box.querySelector(".adm-base").value.trim()
@@ -1127,7 +1204,8 @@
           middle_note: notes[1]?.trim() || "—",
           base_note: notes[2]?.trim() || "—",
           status: "pending",
-          created_by: currentUser.id
+          created_by: currentUser.id,
+          gender: document.getElementById("mGender").value
         })
         .select().single();
       if (pErr) { alert("提交失敗：" + pErr.message); return; }
@@ -1177,6 +1255,12 @@
         currentPage = 1;
         renderCards();
       });
+    });
+
+    document.getElementById("genderFilter").addEventListener("change", (e) => {
+      currentGender = e.target.value;
+      currentPage = 1;
+      renderCards();
     });
 
     init();
