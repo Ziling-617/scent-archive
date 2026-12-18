@@ -39,13 +39,15 @@
 
     .btn-outline {
       background: transparent; color: var(--text); border: 1px solid var(--border);
-      padding: 8px 16px; border-radius: 999px; font-size: 0.86rem; cursor: pointer; transition: all 0.2s;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.86rem; font-family: inherit;
+      cursor: pointer; transition: all 0.2s;
     }
     .btn-outline:hover { background: var(--oat); }
 
     .btn-add {
       background: var(--text); color: #fffdf9; border: none;
-      padding: 9px 18px; border-radius: 999px; font-size: 0.86rem; cursor: pointer; transition: transform 0.2s, opacity 0.2s;
+      padding: 9px 18px; border-radius: 999px; font-size: 0.86rem; font-family: inherit;
+      cursor: pointer; transition: transform 0.2s, opacity 0.2s;
     }
     .btn-add:hover { opacity: 0.88; transform: translateY(-1px); }
 
@@ -95,7 +97,7 @@
     }
     .tool-pill {
       background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 16px; border-radius: 999px; font-size: 0.88rem; cursor: pointer;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.88rem; font-family: inherit; cursor: pointer;
       box-shadow: 0 4px 12px rgba(61, 53, 46, 0.05); transition: all 0.2s;
     }
     .tool-pill:hover, .tool-pill.active {
@@ -114,12 +116,12 @@
     .mood-tags { display: flex; flex-wrap: wrap; gap: 8px; }
     .mood-btn {
       background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; cursor: pointer; transition: all 0.2s;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-family: inherit; cursor: pointer; transition: all 0.2s;
     }
     .mood-btn.active { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
     .btn-draw {
       background: var(--wood-dark); color: #fff; border: none;
-      padding: 9px 22px; border-radius: 999px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+      padding: 9px 22px; border-radius: 999px; font-size: 0.9rem; font-family: inherit; cursor: pointer; transition: all 0.2s;
     }
     .btn-draw:hover { background: var(--text); }
     .draw-result {
@@ -139,7 +141,7 @@
     .filter-section { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .filter-btn {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 15px; border-radius: 999px; font-size: 0.86rem; cursor: pointer; transition: all 0.2s;
+      padding: 6px 15px; border-radius: 999px; font-size: 0.86rem; font-family: inherit; cursor: pointer; transition: all 0.2s;
     }
     .filter-btn.active, .filter-btn:hover { background: var(--oat); color: var(--text); border-color: var(--wood); }
     .sub-filter-bar {
@@ -149,14 +151,14 @@
     .sub-filter-bar.open { display: flex; }
     .sub-filter-btn {
       background: var(--card-bg); border: 1px dashed var(--wood); color: var(--muted);
-      padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; transition: all 0.15s;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-family: inherit; cursor: pointer; transition: all 0.15s;
     }
     .sub-filter-btn:hover, .sub-filter-btn.active {
       background: var(--wood-dark); color: #fff; border-style: solid; border-color: var(--wood-dark);
     }
     .count-badge { font-size: 0.86rem; color: var(--muted); }
 
-    /* 新增：找出我會喜歡的香味推薦按鈕與面板 */
+    /* 智慧推薦按鈕與面板 */
     .btn-recommend {
       background: var(--card-bg); border: 1px solid var(--wood-dark); color: var(--text);
       padding: 6px 15px; border-radius: 999px; font-size: 0.85rem; font-family: inherit;
@@ -165,48 +167,127 @@
     .btn-recommend:hover, .btn-recommend.active {
       background: var(--wood-dark); color: #fffdf9; border-color: var(--wood-dark);
     }
-    .quiz-panel {
+
+    .rec-panel {
       max-width: 1080px; margin: 0 auto 22px; padding: 0 20px;
       display: none; animation: fadeIn 0.25s ease;
     }
-    .quiz-panel.open { display: block; }
-    .quiz-card {
+    .rec-panel.open { display: block; }
+    .rec-card {
       background: linear-gradient(135deg, #fffdf9 0%, #f3ece1 100%);
-      border: 1px solid var(--border); border-radius: 20px; padding: 22px 24px;
+      border: 1px solid var(--border); border-radius: 20px; padding: 20px 24px;
       box-shadow: var(--shadow);
     }
-    .quiz-group { margin-bottom: 16px; }
-    .quiz-label { font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 8px; display: block; }
-    .quiz-sub { font-size: 0.78rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
-    .quiz-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .rec-mode-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+    }
+    .rec-tabs {
+      display: inline-flex; background: var(--oat); border-radius: 999px; padding: 3px; gap: 3px;
+    }
+    .rec-tab {
+      border: none; background: transparent; padding: 7px 16px; border-radius: 999px;
+      font-family: inherit; font-size: 0.86rem; color: var(--muted); cursor: pointer; transition: all 0.2s;
+    }
+    .rec-tab.active {
+      background: var(--card-bg); color: var(--text); font-weight: 600;
+      box-shadow: 0 2px 6px rgba(61, 53, 46, 0.08);
+    }
+    .rec-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 12px; }
+    .rec-dna-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .dna-pill {
+      background: var(--card-bg); border: 1px solid var(--wood); color: var(--text);
+      padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-family: inherit;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .dna-pill.active { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
+    .dna-pill small { opacity: 0.75; margin-left: 3px; }
+
+    /* 找相似香水搜尋框與下拉選單 */
+    .ref-search-wrap { position: relative; max-width: 560px; }
+    .ref-search-input {
+      width: 100%; padding: 10px 16px; border: 1px solid var(--border); border-radius: 999px;
+      background: #fff; font-family: inherit; font-size: 0.9rem; color: var(--text); outline: none;
+    }
+    .ref-search-input:focus { border-color: var(--wood-dark); }
+    .ref-autocomplete {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow); z-index: 30; max-height: 260px; overflow-y: auto; display: none;
+    }
+    .ref-autocomplete.open { display: block; }
+    .ref-item {
+      padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--oat); transition: background 0.15s;
+    }
+    .ref-item:last-child { border-bottom: none; }
+    .ref-item:hover { background: var(--oat); }
+    .ref-item-title { font-size: 0.9rem; font-weight: 600; }
+    .ref-item-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .ref-quick-row { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .ref-quick-label { font-size: 0.78rem; color: var(--muted); }
+    .ref-quick-btn {
+      background: var(--card-bg); border: 1px dashed var(--wood); color: var(--text);
+      padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-family: inherit;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .ref-quick-btn:hover { background: var(--oat); border-style: solid; }
+
+    .ref-selected-card {
+      margin-top: 14px; background: rgba(255, 253, 249, 0.92); border: 1px solid var(--wood);
+      border-radius: 14px; padding: 14px 16px; display: none;
+    }
+    .ref-selected-card.open { display: block; }
+    .ref-selected-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px;
+    }
+    .ref-notes-summary { font-size: 0.8rem; color: var(--muted); }
+
+    /* 折疊式：避雷與手動微調 */
+    .rec-extra {
+      margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 12px;
+    }
+    .rec-extra summary {
+      font-size: 0.82rem; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    .rec-extra summary:hover { color: var(--text); }
+    .rec-extra-body { margin-top: 12px; display: grid; gap: 12px; }
+    .quiz-tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .q-tag {
       background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
-      padding: 5px 13px; border-radius: 999px; font-size: 0.82rem; font-family: inherit;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-family: inherit;
       cursor: pointer; transition: all 0.15s;
     }
     .q-tag:hover { border-color: var(--wood-dark); }
-    .q-tag.like-active { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
     .q-tag.dislike-active { background: #a85656; color: #fff; border-color: #a85656; }
-    .quiz-custom-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .quiz-input {
-      flex: 1; min-width: 180px; padding: 7px 14px; border: 1px solid var(--border);
-      border-radius: 999px; background: #fff; font-family: inherit; font-size: 0.84rem; color: var(--text);
+      width: 100%; max-width: 420px; padding: 7px 14px; border: 1px solid var(--border);
+      border-radius: 999px; background: #fff; font-family: inherit; font-size: 0.82rem; color: var(--text);
     }
-    .quiz-actions {
-      display: flex; justify-content: flex-end; gap: 10px; padding-top: 10px;
-      border-top: 1px solid var(--border); flex-wrap: wrap;
+
+    .rec-actions {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap;
     }
-    .match-badge {
-      display: inline-block; background: #ede3d3; color: #6e5842;
-      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; margin-top: 6px;
+
+    /* 推薦模式啟用時的精簡狀態列 */
+    .rec-status-bar {
+      max-width: 1080px; margin: 0 auto 16px; padding: 10px 18px;
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
+    .rec-status-inner {
+      width: 100%; background: #efe7da; border: 1px solid var(--wood); border-radius: 14px;
+      padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; font-size: 0.86rem;
+    }
+    .rec-status-bar.open { display: flex; }
 
     /* 香水卡片 */
     .grid {
       max-width: 1080px; margin: 0 auto; padding: 0 20px;
       display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px;
     }
-    .flip-card { background: transparent; height: 295px; perspective: 1000px; cursor: pointer; }
+    .flip-card { background: transparent; height: 300px; perspective: 1000px; cursor: pointer; }
     .flip-card-inner {
       position: relative; width: 100%; height: 100%;
       transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); transform-style: preserve-3d;
@@ -229,23 +310,32 @@
       font-size: 0.72rem; padding: 2px 9px; border-radius: 999px; margin-left: 6px;
     }
     .perfume-brand { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
-    .perfume-name { font-size: 1.2rem; margin: 4px 0 6px; }
+    .perfume-name { font-size: 1.18rem; margin: 4px 0 6px; }
     .rating { color: #c59b6d; font-size: 0.92rem; }
+
+    .match-badge {
+      display: inline-block; background: #ede3d3; color: #6e5842;
+      font-size: 0.73rem; padding: 3px 9px; border-radius: 999px; margin-top: 8px; line-height: 1.4;
+    }
+    .match-score-pill {
+      display: inline-block; background: var(--wood-dark); color: #fffdf9;
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+    }
 
     .card-footer-row { display: flex; justify-content: space-between; align-items: center; }
     .card-actions { display: flex; align-items: center; gap: 10px; }
     .btn-collect {
       background: var(--oat); color: var(--text); border: 1px solid var(--wood);
-      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; transition: all 0.2s;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-family: inherit; cursor: pointer; transition: all 0.2s;
     }
     .btn-collect:hover { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
     .btn-collected {
       background: transparent; color: var(--muted); border: 1px solid var(--border);
       padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; cursor: default;
     }
-    .btn-edit { background: transparent; border: none; color: var(--wood-dark); font-size: 0.8rem; cursor: pointer; }
+    .btn-edit { background: transparent; border: none; color: var(--wood-dark); font-size: 0.8rem; font-family: inherit; cursor: pointer; }
     .btn-edit:hover { text-decoration: underline; }
-    .btn-remove { background: transparent; border: none; color: #b5a79a; font-size: 0.8rem; cursor: pointer; }
+    .btn-remove { background: transparent; border: none; color: #b5a79a; font-size: 0.8rem; font-family: inherit; cursor: pointer; }
     .btn-remove:hover { color: #b34f4f; text-decoration: underline; }
     .flip-hint { font-size: 0.76rem; color: var(--muted); }
     .gender-tag {
@@ -254,7 +344,7 @@
     }
     .btn-similar {
       background: var(--oat); color: var(--text); border: 1px solid var(--wood);
-      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; cursor: pointer;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-family: inherit; cursor: pointer;
       margin-top: 8px; transition: all 0.2s; align-self: flex-start;
     }
     .btn-similar:hover { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
@@ -269,7 +359,7 @@
     }
     .page-btn {
       background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 18px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
+      padding: 8px 18px; border-radius: 999px; font-size: 0.88rem; font-family: inherit; cursor: pointer; transition: all 0.2s;
     }
     .page-btn:hover:not(:disabled) { background: var(--oat); border-color: var(--wood); }
     .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -297,7 +387,7 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .btn-cancel {
       background: transparent; border: 1px solid var(--border); padding: 9px 18px;
-      border-radius: 999px; cursor: pointer; color: var(--muted);
+      border-radius: 999px; font-family: inherit; cursor: pointer; color: var(--muted);
     }
     .auth-msg { font-size: 0.85rem; margin-top: 10px; color: var(--wood-dark); min-height: 20px; }
   </style>
@@ -366,38 +456,77 @@
       <button class="filter-btn" data-category="木質雪松">木質</button>
       <button class="filter-btn" data-category="花香玫瑰">花香</button>
       <button class="filter-btn" data-category="清新果香">清新</button>
-      <button class="btn-recommend" id="toggleQuizBtn">找出我會喜歡的 ✨</button>
+      <button class="btn-recommend" id="toggleRecBtn">找出我會喜歡的 ✨</button>
     </div>
     <div class="count-badge" id="cabinetCount">載入雲端資料中...</div>
   </div>
   <!-- 第二層：進階細分類 -->
   <div class="sub-filter-bar" id="subFilterBar"></div>
 
-  <!-- 找出我會喜歡的香味推薦面板 -->
-  <section class="quiz-panel" id="quizPanel">
-    <div class="quiz-card">
-      <div class="quiz-group">
-        <span class="quiz-label">1. 喜歡的味道 / 香調 <span class="quiz-sub">可複選，越符合排越前面</span></span>
-        <div class="quiz-tags" id="quizLikeTags"></div>
-        <div class="quiz-custom-row">
-          <input type="text" id="quizCustomLike" class="quiz-input" placeholder="或輸入想找的香調（英文或中文，如：jasmine、茶香）" />
+  <!-- 智慧推薦面板（模式一：依我的香水櫃 / 模式二：找跟某瓶很像的） -->
+  <section class="rec-panel" id="recPanel">
+    <div class="rec-card">
+      <div class="rec-mode-row">
+        <div class="rec-tabs">
+          <button type="button" class="rec-tab active" id="recTabCabinet">📦 依我的香水櫃推薦</button>
+          <button type="button" class="rec-tab" id="recTabSimilar">🔍 找跟某瓶很像的</button>
         </div>
+        <button type="button" class="btn-outline" id="closeRecPanelBtn" style="padding:5px 12px; font-size:0.78rem;">收起面板</button>
       </div>
 
-      <div class="quiz-group">
-        <span class="quiz-label">2. 想避開的味道 <span class="quiz-sub">命中任一項直接過濾掉</span></span>
-        <div class="quiz-tags" id="quizDislikeTags"></div>
-        <div class="quiz-custom-row">
-          <input type="text" id="quizCustomDislike" class="quiz-input" placeholder="或輸入想排除的香調（如：vanilla、肉桂）" />
-        </div>
+      <!-- 模式一：自動分析使用者香水櫃 -->
+      <div id="recCabinetPane">
+        <p class="rec-desc" id="recCabinetSummary">登入並收藏幾瓶喜歡的香水後，系統會自動分析你的偏好香調（評分越高與中後調權重越重），幫你挑出櫃子裡還沒有的新選擇。</p>
+        <div class="rec-dna-tags" id="recDnaTags"></div>
       </div>
 
-      <div class="quiz-actions">
-        <button type="button" class="btn-outline" id="quizResetBtn">清除條件</button>
-        <button type="button" class="btn-add" id="quizApplyBtn">找我的推薦香水 ✨</button>
+      <!-- 模式二：選一瓶香水找相似款 -->
+      <div id="recSimilarPane" style="display:none;">
+        <p class="rec-desc">搜尋圖鑑裡的任一瓶香水（或從下方快選你櫃子裡的），系統會用前中後調的加權相似度幫你找出最像的其他香水。</p>
+        <div class="ref-search-wrap">
+          <input
+            type="search"
+            id="refSearchInput"
+            class="ref-search-input"
+            placeholder="輸入品牌或香水名稱（例如：Rose of No Man's Land、Orpheon、Another 13）..."
+            autocomplete="off"
+          />
+          <div class="ref-autocomplete" id="refAutocomplete"></div>
+        </div>
+        <div class="ref-quick-row" id="refCabinetQuick"></div>
+        <div class="ref-selected-card" id="refSelectedCard"></div>
+      </div>
+
+      <!-- 選填：進階避雷 / 補充想找的味道 -->
+      <details class="rec-extra">
+        <summary>＋ 選填：避開不喜歡的味道 / 補充特定香調</summary>
+        <div class="rec-extra-body">
+          <div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">想避開的味道（命中即過濾，中英文皆可）：</div>
+            <div class="quiz-tags" id="extraDislikeTags" style="margin-bottom:8px;"></div>
+            <input type="text" id="extraDislikeInput" class="quiz-input" placeholder="其他想排除的香調，用逗號分隔（如：小豆蔻, 肉桂, vanilla）" />
+          </div>
+          <div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">額外想加分找到的味道（選填，中英文皆可）：</div>
+            <input type="text" id="extraLikeInput" class="quiz-input" placeholder="例如：茶香, 鳶尾, bergamot" />
+          </div>
+        </div>
+      </details>
+
+      <div class="rec-actions">
+        <button type="button" class="btn-outline" id="resetRecBtn">清除推薦條件</button>
+        <button type="button" class="btn-add" id="runRecBtn">開始幫我推薦 ✨</button>
       </div>
     </div>
   </section>
+
+  <!-- 啟用推薦結果後的精簡提示條 -->
+  <div class="rec-status-bar" id="recStatusBar">
+    <div class="rec-status-inner">
+      <span id="recStatusText">推薦結果</span>
+      <button type="button" class="btn-outline" id="exitRecBtn" style="padding:4px 12px; font-size:0.78rem;">✕ 回到全部圖鑑</button>
+    </div>
+  </div>
 
   <main class="grid" id="perfumeGrid"></main>
 
@@ -558,6 +687,7 @@
       "rose": "玫瑰", "turkish rose": "土耳其玫瑰", "bulgarian rose": "保加利亞玫瑰",
       "damask rose": "大馬士革玫瑰", "may rose": "五月玫瑰", "white rose": "白玫瑰",
       "taif rose": "塔伊夫玫瑰", "tea rose": "茶玫瑰", "rose hip": "玫瑰果", "rose water": "玫瑰水",
+      "turkey red rose": "土耳其紅玫瑰", "centifolia rose": "百葉玫瑰",
       "jasmine": "茉莉", "jasmine sambac": "小花茉莉", "egyptian jasmine": "埃及茉莉",
       "star jasmine": "星茉莉", "night blooming jasmine": "夜來香",
       "tuberose": "晚香玉", "lily-of-the-valley": "鈴蘭", "lily": "百合", "water lily": "睡蓮",
@@ -636,17 +766,64 @@
       ["sea", "海洋"], ["water", "水生"], ["green", "綠葉"], ["white", "白"]
     ];
 
+    function translateSingleNote(raw) {
+      const clean = String(raw || "").trim().toLowerCase();
+      if (!clean || clean === "—") return "";
+      if (/[\u4e00-\u9fa5]/.test(clean)) return raw.trim();
+      if (NOTE_DICT[clean]) return NOTE_DICT[clean];
+      for (const [root, zh] of NOTE_ROOTS) {
+        if (clean.includes(root)) return zh;
+      }
+      return raw.trim();
+    }
+
     function translateNotes(str) {
       if (!str || str === "—") return "—";
       if (/[\u4e00-\u9fa5]/.test(str)) return str;
-      return str.split(",").map(raw => {
-        const clean = raw.trim().toLowerCase();
-        if (NOTE_DICT[clean]) return NOTE_DICT[clean];
-        for (const [root, zh] of NOTE_ROOTS) {
-          if (clean.includes(root)) return zh;
-        }
-        return raw.trim();
-      }).join("、");
+      return str.split(",").map(translateSingleNote).filter(Boolean).join("、");
+    }
+
+    // 建立中文→英文反查（避雷 / 手動補充用）
+    const ZH_TO_EN = {};
+    Object.entries(NOTE_DICT).forEach(([en, zh]) => {
+      if (!ZH_TO_EN[zh]) ZH_TO_EN[zh] = new Set();
+      ZH_TO_EN[zh].add(coreNoteKey(en));
+    });
+
+    const ORIGIN_PREFIX_RE = /^(calabrian|sicilian|amalfi|turkish|bulgarian|damask|may|taif|centifolia|egyptian|virginia|atlas|texas|australian|haitian|madagascar|tahitian|bourbon|indian|indonesian|french|italian|spanish|moroccan|chinese|japanese|nashi|grasse|guatemalan|paraguayan|cyprian|somali)\s+/;
+
+    function coreNoteKey(raw) {
+      let s = String(raw || "").split("(")[0].trim().toLowerCase();
+      s = s.replace(ORIGIN_PREFIX_RE, "").trim();
+      return s;
+    }
+
+    function splitNoteTokens(str) {
+      if (!str || str === "—") return [];
+      return String(str).split(/[,、\/]+/)
+        .map(s => s.trim().toLowerCase())
+        .filter(s => s && s !== "—" && s !== "none");
+    }
+
+    function safeOrKeyword(note) {
+      let k = coreNoteKey(note).replace(/[,%."*\\()]/g, " ").replace(/\s+/g, " ").trim();
+      return k;
+    }
+
+    function expandSearchTerm(raw) {
+      const term = raw.trim().toLowerCase();
+      if (!term) return [];
+      const set = new Set([term]);
+      if (ZH_TO_EN[term]) {
+        ZH_TO_EN[term].forEach(en => set.add(en));
+      } else {
+        Object.entries(ZH_TO_EN).forEach(([zh, enSet]) => {
+          if (zh.includes(term) || (term.length >= 2 && term.includes(zh))) {
+            enSet.forEach(en => set.add(en));
+          }
+        });
+      }
+      return Array.from(set).filter(Boolean);
     }
 
     const SUB_CATEGORIES = {
@@ -684,29 +861,27 @@
       ]
     };
 
-    // 新增：找出我會喜歡的香調選項
-    const QUIZ_NOTE_OPTIONS = [
-      { label: "白麝香 / 麝香", kw: "musk" },
-      { label: "雪松", kw: "cedar" },
-      { label: "檀香", kw: "sandalwood" },
-      { label: "玫瑰", kw: "rose" },
-      { label: "小蒼蘭", kw: "freesia" },
-      { label: "佛手柑 / 柑橘", kw: "bergamot" },
-      { label: "橙花", kw: "orange blossom" },
-      { label: "無花果", kw: "fig" },
-      { label: "水梨", kw: "pear" },
-      { label: "茶香", kw: "tea" },
-      { label: "鳶尾", kw: "iris" },
+    const DISLIKE_PRESETS = [
       { label: "小豆蔻", kw: "cardamom" },
       { label: "廣藿香", kw: "patchouli" },
       { label: "香草", kw: "vanilla" },
-      { label: "沉香 / 烏木", kw: "oud" },
-      { label: "煙燻 / 焚香", kw: "incense" }
+      { label: "沉香/烏木", kw: "oud" },
+      { label: "肉桂", kw: "cinnamon" },
+      { label: "煙燻/焚香", kw: "incense" },
+      { label: "皮革", kw: "leather" },
+      { label: "菸草", kw: "tobacco" }
     ];
 
-    let quizActive = false;
-    let quizLikes = new Set();
-    let quizDislikes = new Set();
+    // 智慧推薦狀態
+    let recPanelMode = "cabinet"; // "cabinet" | "similar"
+    let recActive = false;
+    let recActiveType = "";       // "cabinet" | "similar"
+    let recCache = null;          // 已排序好的推薦結果陣列
+    let cabinetDna = [];          // [{ core, label, weight }]
+    let activeDnaKeys = new Set();
+    let cabinetTopCats = new Map();
+    let selectedRefPerfume = null;
+    let extraDislikes = new Set();
 
     let currentView = "explore";
     let currentUser = null;
@@ -736,12 +911,24 @@
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
     const pageInfo = document.getElementById("pageInfo");
-    const toggleQuizBtn = document.getElementById("toggleQuizBtn");
-    const quizPanel = document.getElementById("quizPanel");
-    const quizLikeTags = document.getElementById("quizLikeTags");
-    const quizDislikeTags = document.getElementById("quizDislikeTags");
-    const quizCustomLike = document.getElementById("quizCustomLike");
-    const quizCustomDislike = document.getElementById("quizCustomDislike");
+
+    const toggleRecBtn = document.getElementById("toggleRecBtn");
+    const recPanel = document.getElementById("recPanel");
+    const recTabCabinet = document.getElementById("recTabCabinet");
+    const recTabSimilar = document.getElementById("recTabSimilar");
+    const recCabinetPane = document.getElementById("recCabinetPane");
+    const recSimilarPane = document.getElementById("recSimilarPane");
+    const recCabinetSummary = document.getElementById("recCabinetSummary");
+    const recDnaTags = document.getElementById("recDnaTags");
+    const refSearchInput = document.getElementById("refSearchInput");
+    const refAutocomplete = document.getElementById("refAutocomplete");
+    const refCabinetQuick = document.getElementById("refCabinetQuick");
+    const refSelectedCard = document.getElementById("refSelectedCard");
+    const extraDislikeTags = document.getElementById("extraDislikeTags");
+    const extraDislikeInput = document.getElementById("extraDislikeInput");
+    const extraLikeInput = document.getElementById("extraLikeInput");
+    const recStatusBar = document.getElementById("recStatusBar");
+    const recStatusText = document.getElementById("recStatusText");
 
     const editModal = document.getElementById("editModal");
     const editForm = document.getElementById("editForm");
@@ -753,69 +940,441 @@
     const editRating = document.getElementById("editRating");
     const editReview = document.getElementById("editReview");
 
-    // 渲染推薦面板的標籤按鈕
-    function initQuizTags() {
-      quizLikeTags.innerHTML = "";
-      quizDislikeTags.innerHTML = "";
-      QUIZ_NOTE_OPTIONS.forEach(opt => {
-        const lBtn = document.createElement("button");
-        lBtn.type = "button";
-        lBtn.className = "q-tag";
-        lBtn.textContent = opt.label;
-        lBtn.addEventListener("click", () => {
-          if (quizLikes.has(opt.kw)) { quizLikes.delete(opt.kw); lBtn.classList.remove("like-active"); }
-          else { quizLikes.add(opt.kw); lBtn.classList.add("like-active"); }
+    // ─── 香水櫃 DNA 分析 ───
+    function buildPerfumeNoteWeights(p, topW = 1.0, midW = 1.7, baseW = 2.1) {
+      const map = new Map();
+      const apply = (str, w) => {
+        splitNoteTokens(str).forEach(tok => {
+          const core = coreNoteKey(tok);
+          if (!core) return;
+          if (!map.has(core) || map.get(core) < w) map.set(core, w);
         });
-        quizLikeTags.appendChild(lBtn);
+      };
+      apply(p.top_note, topW);
+      apply(p.middle_note, midW);
+      apply(p.base_note, baseW);
+      return map;
+    }
 
-        const dBtn = document.createElement("button");
-        dBtn.type = "button";
-        dBtn.className = "q-tag";
-        dBtn.textContent = `✕ ${opt.label}`;
-        dBtn.addEventListener("click", () => {
-          if (quizDislikes.has(opt.kw)) { quizDislikes.delete(opt.kw); dBtn.classList.remove("dislike-active"); }
-          else { quizDislikes.add(opt.kw); dBtn.classList.add("dislike-active"); }
+    function analyzeCabinetProfile() {
+      const list = getMyDisplayList();
+      const noteScores = new Map();
+      cabinetTopCats = new Map();
+
+      let usedCount = 0;
+      list.forEach(p => {
+        const r = Number(p.rating);
+        let weight = 1.5;
+        if (!isNaN(r) && p.rating !== null && p.rating !== "") {
+          if (r < 2.5) return; // 評分過低的不列入正面偏好
+          weight = r >= 4.5 ? 3 : r >= 3.5 ? 2 : 1;
+        }
+        usedCount++;
+        if (p.category) {
+          cabinetTopCats.set(p.category, (cabinetTopCats.get(p.category) || 0) + weight);
+        }
+        const pNotes = buildPerfumeNoteWeights(p);
+        pNotes.forEach((layerW, core) => {
+          noteScores.set(core, (noteScores.get(core) || 0) + weight * layerW);
         });
-        quizDislikeTags.appendChild(dBtn);
+      });
+
+      cabinetDna = Array.from(noteScores.entries())
+        .map(([core, weight]) => ({ core, label: translateSingleNote(core) || core, weight }))
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, 12);
+
+      activeDnaKeys = new Set(cabinetDna.slice(0, 6).map(x => x.core));
+      renderCabinetDnaUI(list.length, usedCount);
+      renderRefCabinetQuick(list);
+    }
+
+    function renderCabinetDnaUI(totalInCab, usedCount) {
+      recDnaTags.innerHTML = "";
+      if (!currentUser) {
+        recCabinetSummary.textContent = "目前尚未登入。你可以先點上方「🔍 找跟某瓶很像的」直接搜尋任何香水，或登入後讓系統自動分析你的香水櫃！";
+        return;
+      }
+      if (totalInCab === 0) {
+        recCabinetSummary.textContent = "你的香水櫃目前是空的。先去圖鑑收藏幾瓶喜歡的香水，或切換到「🔍 找跟某瓶很像的」直接找！";
+        return;
+      }
+      if (cabinetDna.length === 0) {
+        recCabinetSummary.textContent = `你的櫃子有 ${totalInCab} 瓶香水，但沒有足夠的可分析香調（可能評分較低或香調空白）。建議改用「🔍 找跟某瓶很像的」！`;
+        return;
+      }
+      recCabinetSummary.textContent = `已分析你櫃子裡的 ${usedCount} 瓶高分／常收香水（自動排除你已擁有的款式）。點標籤可開關要不要納入推薦：`;
+      cabinetDna.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dna-pill" + (activeDnaKeys.has(item.core) ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          if (activeDnaKeys.has(item.core)) {
+            activeDnaKeys.delete(item.core);
+            btn.classList.remove("active");
+          } else {
+            activeDnaKeys.add(item.core);
+            btn.classList.add("active");
+          }
+        });
+        recDnaTags.appendChild(btn);
       });
     }
 
-    function getQuizCriteria() {
-      const likes = Array.from(quizLikes);
-      const customL = quizCustomLike.value.split(/[,，、\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-      const dislikes = Array.from(quizDislikes);
-      const customD = quizCustomDislike.value.split(/[,，、\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-      return { likes: [...new Set([...likes, ...customL])], dislikes: [...new Set([...dislikes, ...customD])] };
+    function renderRefCabinetQuick(list) {
+      refCabinetQuick.innerHTML = "";
+      if (!list.length) return;
+      const lbl = document.createElement("span");
+      lbl.className = "ref-quick-label";
+      lbl.textContent = "從我的櫃子快選：";
+      refCabinetQuick.appendChild(lbl);
+      list.slice(0, 8).forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ref-quick-btn";
+        btn.textContent = `${p.brand} ${p.name}`;
+        btn.addEventListener("click", () => {
+          selectRefPerfume(p);
+        });
+        refCabinetQuick.appendChild(btn);
+      });
     }
 
-    toggleQuizBtn.addEventListener("click", () => {
-      const isOpen = quizPanel.classList.toggle("open");
-      toggleQuizBtn.classList.toggle("active", isOpen || quizActive);
-    });
+    function selectRefPerfume(p) {
+      selectedRefPerfume = p;
+      refAutocomplete.classList.remove("open");
+      refSearchInput.value = `${p.brand} — ${p.name}`;
+      const pyramidText = [
+        p.top_note && p.top_note !== "—" ? `前：${translateNotes(p.top_note)}` : "",
+        p.middle_note && p.middle_note !== "—" ? `中：${translateNotes(p.middle_note)}` : "",
+        p.base_note && p.base_note !== "—" ? `後：${translateNotes(p.base_note)}` : ""
+      ].filter(Boolean).join(" ／ ");
+      refSelectedCard.classList.add("open");
+      refSelectedCard.innerHTML = `
+        <div class="ref-selected-top">
+          <div>
+            <span class="note-tag" style="margin-bottom:4px;">基準香水</span>
+            ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ""}
+            <div style="font-size:1rem; font-weight:600;">${esc(p.brand)} — ${esc(p.name)}</div>
+          </div>
+          <button type="button" class="btn-outline" id="clearRefBtn" style="padding:3px 10px; font-size:0.74rem;">換一瓶</button>
+        </div>
+        <div class="ref-notes-summary">${esc(pyramidText || "無香調資料")}</div>
+      `;
+      document.getElementById("clearRefBtn").addEventListener("click", () => {
+        selectedRefPerfume = null;
+        refSearchInput.value = "";
+        refSelectedCard.classList.remove("open");
+        refSearchInput.focus();
+      });
+    }
 
-    document.getElementById("quizResetBtn").addEventListener("click", () => {
-      quizLikes.clear();
-      quizDislikes.clear();
-      quizCustomLike.value = "";
-      quizCustomDislike.value = "";
-      quizLikeTags.querySelectorAll(".q-tag").forEach(b => b.classList.remove("like-active"));
-      quizDislikeTags.querySelectorAll(".q-tag").forEach(b => b.classList.remove("dislike-active"));
-      quizActive = false;
-      toggleQuizBtn.classList.toggle("active", quizPanel.classList.contains("open"));
-      currentPage = 1;
-      renderCards();
-    });
+    function switchRecTab(mode) {
+      recPanelMode = mode;
+      recTabCabinet.classList.toggle("active", mode === "cabinet");
+      recTabSimilar.classList.toggle("active", mode === "similar");
+      recCabinetPane.style.display = mode === "cabinet" ? "block" : "none";
+      recSimilarPane.style.display = mode === "similar" ? "block" : "none";
+    }
 
-    document.getElementById("quizApplyBtn").addEventListener("click", () => {
-      const { likes, dislikes } = getQuizCriteria();
-      if (likes.length === 0 && dislikes.length === 0) {
-        alert("請至少勾選或輸入一個喜歡或想避開的香調！");
+    function initDislikePresets() {
+      extraDislikeTags.innerHTML = "";
+      DISLIKE_PRESETS.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-tag";
+        btn.textContent = `✕ ${opt.label}`;
+        btn.addEventListener("click", () => {
+          if (extraDislikes.has(opt.kw)) {
+            extraDislikes.delete(opt.kw);
+            btn.classList.remove("dislike-active");
+          } else {
+            extraDislikes.add(opt.kw);
+            btn.classList.add("dislike-active");
+          }
+        });
+        extraDislikeTags.appendChild(btn);
+      });
+    }
+
+    function getExtraFilters() {
+      const dislikeRaw = [
+        ...Array.from(extraDislikes),
+        ...extraDislikeInput.value.split(/[,，、]+/).map(s => s.trim()).filter(Boolean)
+      ];
+      const dislikeTerms = new Set();
+      dislikeRaw.forEach(r => expandSearchTerm(r).forEach(t => dislikeTerms.add(t)));
+
+      const likeRaw = extraLikeInput.value.split(/[,，、]+/).map(s => s.trim()).filter(Boolean);
+      const likeTerms = [];
+      likeRaw.forEach(r => expandSearchTerm(r).forEach(t => { if (!likeTerms.includes(t)) likeTerms.push(t); }));
+
+      return { dislikeTerms: Array.from(dislikeTerms), likeTerms };
+    }
+
+    function hasDislikedNote(p, dislikeTerms) {
+      if (!dislikeTerms.length) return false;
+      const coreSet = buildPerfumeNoteWeights(p);
+      const allRaw = `${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""}`.toLowerCase();
+      return dislikeTerms.some(term => {
+        if (/[\u4e00-\u9fa5]/.test(term)) return allRaw.includes(term);
+        if (coreSet.has(term)) return true;
+        // 允許 "white musk" 命中 "musk" 等詞界比對
+        for (const k of coreSet.keys()) {
+          if (k === term || k.split(/\s+/).includes(term)) return true;
+        }
+        return false;
+      });
+    }
+
+    async function runRecommendations(overrideMode) {
+      const mode = overrideMode || recPanelMode;
+      const { dislikeTerms, likeTerms } = getExtraFilters();
+      const myPerfumeIds = new Set(myCabinet.map(item => String(item.perfume_id)));
+
+      let targetNotes = [];
+      let refWeightMap = null;
+      let refTotalWeight = 0;
+      let statusDesc = "";
+
+      if (mode === "cabinet") {
+        if (!currentUser || getMyDisplayList().length === 0) {
+          alert("你的香水櫃還沒有香水，先登入並收藏幾瓶，或切換到「找跟某瓶很像的」！");
+          switchRecTab("similar");
+          return;
+        }
+        const selectedDna = cabinetDna.filter(x => activeDnaKeys.has(x.core));
+        if (selectedDna.length === 0 && likeTerms.length === 0) {
+          alert("請至少點亮一個偏好香調，或輸入想找的味道！");
+          return;
+        }
+        refWeightMap = new Map();
+        const maxW = selectedDna.length ? selectedDna[0].weight : 1;
+        selectedDna.forEach(x => {
+          const nw = 1 + (x.weight / maxW) * 1.5; // 正規化權重 1.0 ~ 2.5
+          refWeightMap.set(x.core, nw);
+          refTotalWeight += nw;
+        });
+        likeTerms.forEach(t => {
+          if (!refWeightMap.has(t)) { refWeightMap.set(t, 1.5); refTotalWeight += 1.5; }
+        });
+        targetNotes = [...selectedDna.map(x => safeOrKeyword(x.core)), ...likeTerms.map(safeOrKeyword)].filter(Boolean);
+        statusDesc = `📦 依你的香水櫃偏好推薦（主香調：${selectedDna.slice(0, 4).map(x => x.label).join("、")}${dislikeTerms.length ? "・已套用避雷" : ""}）`;
+      } else {
+        if (!selectedRefPerfume) {
+          alert("請先搜尋並點選一瓶基準香水，再按推薦！");
+          refSearchInput.focus();
+          return;
+        }
+        refWeightMap = buildPerfumeNoteWeights(selectedRefPerfume, 1.0, 1.8, 2.2);
+        likeTerms.forEach(t => {
+          if (!refWeightMap.has(t)) refWeightMap.set(t, 1.3);
+        });
+        refWeightMap.forEach(w => { refTotalWeight += w; });
+        // 優先用中後調做候選查詢（最多挑 6 個避免 URL 過長）
+        targetNotes = Array.from(refWeightMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .map(([k]) => safeOrKeyword(k))
+          .filter(Boolean)
+          .slice(0, 6);
+        statusDesc = `🔍 與「${selectedRefPerfume.brand} — ${selectedRefPerfume.name}」香調最相似的香水${dislikeTerms.length ? "（已套用避雷）" : ""}`;
+      }
+
+      if (targetNotes.length === 0) {
+        alert("沒有可用的香調關鍵字，請換一瓶香水或補充香調再試！");
         return;
       }
-      quizActive = true;
-      toggleQuizBtn.classList.add("active");
+
+      // 切到探索圖鑑並顯示載入
+      if (currentView !== "explore") {
+        currentView = "explore";
+        document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.view === "explore"));
+        exploreHero.style.display = "block";
+        cabinetTools.style.display = "none";
+        adminPanel.style.display = "none";
+        grid.style.display = "grid";
+        document.querySelector(".toolbar").style.display = "flex";
+      }
+
+      recActive = true;
+      recActiveType = mode;
+      toggleRecBtn.classList.add("active");
+      recStatusBar.classList.add("open");
+      recStatusText.textContent = statusDesc;
+      grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">正在從 24,000+ 瓶香水中計算香調相似度...</p>`;
+
+      const uniqueQueryNotes = Array.from(new Set(targetNotes)).slice(0, 6);
+      const orExpr = uniqueQueryNotes.flatMap(kw => [
+        `top_note.ilike.%${kw}%`,
+        `middle_note.ilike.%${kw}%`,
+        `base_note.ilike.%${kw}%`
+      ]).join(",");
+
+      let query = sb.from("perfumes").select("*").eq("status", "approved").or(orExpr);
+      if (currentCategory !== "全部") query = query.eq("category", currentCategory);
+      if (currentSubKw) {
+        const sk = `%${currentSubKw}%`;
+        query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
+      }
+
+      const { data, error } = await query.limit(800);
+      if (error) {
+        console.error("推薦查詢失敗:", error);
+        grid.innerHTML = `<p style="color:#b34f4f; grid-column:1/-1; text-align:center; padding:40px 0;">查詢失敗：${esc(error.message)}</p>`;
+        return;
+      }
+
+      // 計算加權相似度
+      const scored = [];
+      (data || []).forEach(p => {
+        if (mode === "similar" && selectedRefPerfume && String(p.id) === String(selectedRefPerfume.id)) return;
+        if (mode === "cabinet" && myPerfumeIds.has(String(p.id))) return;
+        if (hasDislikedNote(p, dislikeTerms)) return;
+
+        const candMap = buildPerfumeNoteWeights(p, 1.0, 1.8, 2.2);
+        let candTotalWeight = 0;
+        candMap.forEach(w => { candTotalWeight += w; });
+
+        let sharedWeight = 0;
+        const matchedLabels = [];
+        const matchedSet = new Set();
+
+        refWeightMap.forEach((rw, core) => {
+          let hitW = 0;
+          if (candMap.has(core)) {
+            hitW = candMap.get(core);
+          } else {
+            // 處理像 "white musk" 與 "musk" 這類含詞情況
+            for (const [ck, cw] of candMap.entries()) {
+              if (ck.split(/\s+/).includes(core) || core.split(/\s+/).includes(ck)) {
+                hitW = Math.max(hitW, cw * 0.75);
+              }
+            }
+          }
+          if (hitW > 0) {
+            if (mode === "cabinet") {
+              sharedWeight += rw * (hitW / 1.8);
+            } else {
+              sharedWeight += Math.min(rw, hitW) * 0.7 + Math.max(rw, hitW) * 0.3;
+            }
+            const zh = translateSingleNote(core) || core;
+            if (!matchedSet.has(zh)) {
+              matchedSet.add(zh);
+              matchedLabels.push(zh);
+            }
+          }
+        });
+
+        if (matchedLabels.length === 0) return;
+
+        let score = 0;
+        let simPct = 0;
+        if (mode === "similar") {
+          const union = refTotalWeight + candTotalWeight - sharedWeight;
+          let sim = union > 0 ? sharedWeight / union : 0;
+          if (selectedRefPerfume.category && p.category === selectedRefPerfume.category) sim += 0.06;
+          sim = Math.min(0.99, sim);
+          simPct = Math.round(sim * 100);
+          score = sim;
+        } else {
+          // 依香水櫃推薦：兼顧命中權重與整體比例（避免 25 個香調的大雜燴霸榜）
+          const norm = Math.sqrt(Math.max(1, candTotalWeight));
+          let catBoost = 0;
+          if (p.category && cabinetTopCats.has(p.category)) catBoost = 0.25;
+          score = sharedWeight / norm + catBoost;
+          simPct = Math.min(98, Math.round((matchedLabels.length / Math.max(1, refWeightMap.size)) * 100));
+        }
+
+        scored.push({ ...p, _matched: matchedLabels, _score: score, _simPct: simPct });
+      });
+
+      scored.sort((a, b) => b._score - a._score);
+      recCache = scored;
+      currentPage = 1;
+      await renderCards();
+    }
+
+    function exitRecommendationMode(closePanel = false) {
+      recActive = false;
+      recActiveType = "";
+      recCache = null;
+      recStatusBar.classList.remove("open");
+      if (closePanel) recPanel.classList.remove("open");
+      toggleRecBtn.classList.toggle("active", recPanel.classList.contains("open"));
       currentPage = 1;
       renderCards();
+    }
+
+    // 推薦面板事件綁定
+    toggleRecBtn.addEventListener("click", () => {
+      const isOpen = recPanel.classList.toggle("open");
+      toggleRecBtn.classList.toggle("active", isOpen || recActive);
+      if (isOpen) {
+        analyzeCabinetProfile();
+        if (!currentUser || getMyDisplayList().length === 0) switchRecTab("similar");
+        else switchRecTab(recPanelMode);
+      }
+    });
+    document.getElementById("closeRecPanelBtn").addEventListener("click", () => {
+      recPanel.classList.remove("open");
+      toggleRecBtn.classList.toggle("active", recActive);
+    });
+    recTabCabinet.addEventListener("click", () => switchRecTab("cabinet"));
+    recTabSimilar.addEventListener("click", () => switchRecTab("similar"));
+    document.getElementById("runRecBtn").addEventListener("click", () => runRecommendations());
+    document.getElementById("exitRecBtn").addEventListener("click", () => exitRecommendationMode(false));
+    document.getElementById("resetRecBtn").addEventListener("click", () => {
+      extraDislikes.clear();
+      extraDislikeInput.value = "";
+      extraLikeInput.value = "";
+      extraDislikeTags.querySelectorAll(".q-tag").forEach(b => b.classList.remove("dislike-active"));
+      selectedRefPerfume = null;
+      refSearchInput.value = "";
+      refSelectedCard.classList.remove("open");
+      activeDnaKeys = new Set(cabinetDna.slice(0, 6).map(x => x.core));
+      renderCabinetDnaUI(getMyDisplayList().length, getMyDisplayList().length);
+      exitRecommendationMode(false);
+    });
+
+    // 基準香水即時搜尋自動完成
+    let refSearchTimer = null;
+    refSearchInput.addEventListener("input", () => {
+      clearTimeout(refSearchTimer);
+      const q = refSearchInput.value.trim();
+      if (!q) { refAutocomplete.classList.remove("open"); return; }
+      refSearchTimer = setTimeout(async () => {
+        let query = sb.from("perfumes")
+          .select("id, brand, name, category, gender, top_note, middle_note, base_note, lasting, season")
+          .eq("status", "approved");
+        q.split(/\s+/).filter(Boolean).forEach(kw => {
+          const safeKw = kw.replace(/[,%."*\\()]/g, "");
+          if (safeKw) query = query.or(`brand.ilike.%${safeKw}%,name.ilike.%${safeKw}%`);
+        });
+        const { data, error } = await query.limit(8);
+        if (error || !data || !data.length) {
+          refAutocomplete.innerHTML = `<div class="ref-item"><div class="ref-item-sub">找不到符合「${esc(q)}」的香水</div></div>`;
+          refAutocomplete.classList.add("open");
+          return;
+        }
+        refAutocomplete.innerHTML = "";
+        data.forEach(p => {
+          const row = document.createElement("div");
+          row.className = "ref-item";
+          row.innerHTML = `
+            <div class="ref-item-title">${esc(p.brand)} — ${esc(p.name)}</div>
+            <div class="ref-item-sub">${esc(shortCat(p.category))}${p.gender ? " · " + esc(genderLabel(p.gender)) : ""}</div>
+          `;
+          row.addEventListener("click", () => {
+            selectRefPerfume(p);
+          });
+          refAutocomplete.appendChild(row);
+        });
+        refAutocomplete.classList.add("open");
+      }, 250);
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".ref-search-wrap")) refAutocomplete.classList.remove("open");
     });
 
     function renderSubFilters(category) {
@@ -839,7 +1398,8 @@
           if (already) currentSubKw = "";
           else { btn.classList.add("active"); currentSubKw = item.kw; }
           currentPage = 1;
-          renderCards();
+          if (recActive && currentView === "explore") runRecommendations(recActiveType);
+          else renderCards();
         });
         subFilterBar.appendChild(btn);
       });
@@ -866,17 +1426,21 @@
           adminPanel.style.display = "none";
           grid.style.display = "grid";
           document.querySelector(".toolbar").style.display = "flex";
+          recStatusBar.classList.toggle("open", recActive);
         } else if (currentView === "cabinet") {
           exploreHero.style.display = "none";
           cabinetTools.style.display = "block";
           adminPanel.style.display = "none";
+          recPanel.classList.remove("open");
+          recStatusBar.classList.remove("open");
           grid.style.display = "grid";
           document.querySelector(".toolbar").style.display = "flex";
         } else if (currentView === "admin") {
           exploreHero.style.display = "none";
           cabinetTools.style.display = "none";
           document.querySelector(".toolbar").style.display = "none";
-          quizPanel.classList.remove("open");
+          recPanel.classList.remove("open");
+          recStatusBar.classList.remove("open");
           subFilterBar.classList.remove("open");
           grid.style.display = "none";
           paginationBar.style.display = "none";
@@ -899,12 +1463,13 @@
     });
 
     async function init() {
-      initQuizTags();
+      initDislikePresets();
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
       updateAuthUI();
       await fetchTotalCatalogCount();
       await loadMyCabinet();
+      analyzeCabinetProfile();
       await renderCards();
     }
 
@@ -921,6 +1486,7 @@
       }
       updateAuthUI();
       await loadMyCabinet();
+      analyzeCabinetProfile();
       if (currentView !== "admin") await renderCards();
     });
 
@@ -951,48 +1517,11 @@
       if (!error) myCabinet = data || [];
     }
 
-    // 推薦計算工具：排除避雷 + 計算符合幾個喜歡香調
-    function scoreAndFilterList(items, likes, dislikes) {
-      return items
-        .map(p => {
-          const allText = `${p.category || ""} ${p.moods || ""} ${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""}`.toLowerCase();
-          if (dislikes.some(d => allText.includes(d))) return null;
-          const matched = likes.filter(l => allText.includes(l));
-          return { ...p, _matched: matched, _score: matched.length };
-        })
-        .filter(Boolean)
-        .sort((a, b) => b._score - a._score);
-    }
-
     async function fetchCatalogPage() {
       const q = searchQuery.trim();
       const from = (currentPage - 1) * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
 
-      // 如果啟用了「找出我會喜歡的」推薦模式
-      if (quizActive) {
-        const { likes, dislikes } = getQuizCriteria();
-        let query = sb.from("perfumes").select("*").eq("status", "approved");
-        if (currentCategory !== "全部") query = query.eq("category", currentCategory);
-        if (currentSubKw) {
-          const sk = `%${currentSubKw}%`;
-          query = query.or(`top_note.ilike.${sk},middle_note.ilike.${sk},base_note.ilike.${sk}`);
-        }
-        if (likes.length > 0) {
-          const orExpr = likes.flatMap(kw => [
-            `top_note.ilike.%${kw}%`,
-            `middle_note.ilike.%${kw}%`,
-            `base_note.ilike.%${kw}%`
-          ]).join(",");
-          query = query.or(orExpr);
-        }
-        const { data, error } = await query.limit(250);
-        if (error) { console.error("推薦查詢失敗:", error); return { items: [], total: 0 }; }
-        const ranked = scoreAndFilterList(data || [], likes, dislikes);
-        return { items: ranked.slice(from, to + 1), total: ranked.length };
-      }
-
-      // 一般瀏覽與搜尋
       let query = sb.from("perfumes").select("*", { count: "exact" }).eq("status", "approved");
       if (currentCategory !== "全部") query = query.eq("category", currentCategory);
       if (currentSubKw) {
@@ -1002,8 +1531,11 @@
       if (q) {
         const keywords = q.split(/\s+/).filter(Boolean);
         keywords.forEach(kw => {
-          const pattern = `%${kw}%`;
-          query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
+          const safe = kw.replace(/[,%."*\\()]/g, "");
+          if (safe) {
+            const pattern = `%${safe}%`;
+            query = query.or(`brand.ilike.${pattern},name.ilike.${pattern},top_note.ilike.${pattern},middle_note.ilike.${pattern},base_note.ilike.${pattern}`);
+          }
         });
       }
       const { data, count, error } = await query.order("brand", { ascending: true }).range(from, to);
@@ -1024,7 +1556,7 @@
 
       if (currentView === "cabinet") {
         const allList = getMyDisplayList();
-        let filtered = allList.filter(p => {
+        const filtered = allList.filter(p => {
           if (currentCategory !== "全部" && p.category !== currentCategory) return false;
           if (currentSubKw) {
             const hay = `${p.top_note || ""} ${p.middle_note || ""} ${p.base_note || ""}`.toLowerCase();
@@ -1032,23 +1564,23 @@
           }
           return true;
         });
-        if (quizActive) {
-          const { likes, dislikes } = getQuizCriteria();
-          filtered = scoreAndFilterList(filtered, likes, dislikes);
-        }
         totalFiltered = filtered.length;
         const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
         if (currentPage > totalPages) currentPage = totalPages;
         pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
         cabinetCount.textContent = `我的櫃子共 ${allList.length} 瓶（符合篩選 ${totalFiltered} 瓶）`;
+      } else if (recActive && recCache) {
+        totalFiltered = recCache.length;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        pageItems = recCache.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+        cabinetCount.textContent = `共算出 ${totalFiltered} 瓶相似推薦`;
       } else {
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">搜尋雲端資料庫中...</p>`;
         const res = await fetchCatalogPage();
         pageItems = res.items;
         totalFiltered = res.total;
-        cabinetCount.textContent = quizActive
-          ? `推薦符合 ${totalFiltered} 瓶（已排除避雷香調）`
-          : `符合 ${totalFiltered} / 公開總表共 ${totalCatalogCount} 瓶`;
+        cabinetCount.textContent = `符合 ${totalFiltered} / 公開總表共 ${totalCatalogCount} 瓶`;
       }
 
       const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
@@ -1057,8 +1589,8 @@
       if (pageItems.length === 0) {
         paginationBar.style.display = "none";
         grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">${
-          quizActive
-            ? "找不到符合目前推薦條件的香水，試試放寬避雷條件或換個香調吧！"
+          recActive
+            ? "找不到符合目前推薦與避雷條件的香水，試試減少避雷香調或切換分類吧！"
             : currentView === "cabinet"
               ? "你的香水櫃目前沒有符合條件的香水，去「探索圖鑑」按「+ 收藏」吧！"
               : "找不到符合條件的香水，試試換個關鍵字吧！"
@@ -1085,8 +1617,11 @@
             : `<button class="btn-collect" data-pid="${esc(p.id)}">+ 收藏</button>`;
         }
 
-        const matchedHtml = p._matched && p._matched.length > 0
-          ? `<div class="match-badge">符合：${esc(p._matched.map(m => NOTE_DICT[m] || m).join("、"))}</div>`
+        const matchedHtml = currentView === "explore" && recActive && p._matched && p._matched.length > 0
+          ? `<div class="match-badge">共同：${esc(p._matched.slice(0, 4).join("、"))}${p._matched.length > 4 ? ` 等 ${p._matched.length} 項` : ""}</div>`
+          : "";
+        const simBadgeHtml = currentView === "explore" && recActive && p._simPct
+          ? `<span class="match-score-pill">${recActiveType === "similar" ? `相似 ${p._simPct}%` : `契合 ${p._simPct}%`}</span>`
           : "";
 
         card.innerHTML = `
@@ -1095,6 +1630,7 @@
               <div>
                 <span class="note-tag">${esc(shortCat(p.category))}</span>
                 ${p.gender ? `<span class="gender-tag">${esc(genderLabel(p.gender))}</span>` : ``}
+                ${simBadgeHtml}
                 ${isPending ? `<span class="pending-tag">待審核</span>` : ``}
                 <div class="perfume-brand">${esc(p.brand)}</div>
                 <div class="perfume-name">${esc(p.name)}</div>
@@ -1165,36 +1701,25 @@
             e.stopPropagation();
             await sb.from("user_cabinet").delete().eq("id", removeBtn.dataset.cid);
             await loadMyCabinet();
+            analyzeCabinetProfile();
             await renderCards();
           });
         }
 
+        // 卡片背面「✨ 找相似香」直接接上相似度演算法
         const similarBtn = card.querySelector(".btn-similar");
         if (similarBtn) {
           similarBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            const pool = [p.middle_note, p.base_note, p.top_note]
-              .filter(n => n && n !== "—")
-              .join(",")
-              .split(",")
-              .map(s => s.trim())
-              .filter(Boolean);
-            const kw = pool.slice(0, 2).join(" ");
-            if (!kw) { alert("這瓶香水沒有足夠的香調資料可以比對喔！"); return; }
-            quizActive = false;
-            searchQuery = kw;
-            searchInput.value = kw;
-            currentCategory = "全部";
-            currentSubKw = "";
-            document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.category === "全部"));
-            renderSubFilters("全部");
-            if (currentView !== "explore") {
-              document.querySelector('.nav-tab[data-view="explore"]').click();
-            } else {
-              currentPage = 1;
-              renderCards();
+            if (splitNoteTokens(p.top_note).length + splitNoteTokens(p.middle_note).length + splitNoteTokens(p.base_note).length === 0) {
+              alert("這瓶香水沒有足夠的香調資料可以比對喔！");
+              return;
             }
-            window.scrollTo({ top: document.querySelector(".explore-hero").offsetTop - 10, behavior: "smooth" });
+            recPanel.classList.add("open");
+            switchRecTab("similar");
+            selectRefPerfume(p);
+            runRecommendations("similar");
+            window.scrollTo({ top: Math.max(0, document.querySelector(".toolbar").offsetTop - 20), behavior: "smooth" });
           });
         }
 
@@ -1329,6 +1854,7 @@
       }
       editModal.classList.remove("open");
       await loadMyCabinet();
+      analyzeCabinetProfile();
       await renderCards();
     });
 
@@ -1337,7 +1863,13 @@
     searchInput.addEventListener("input", () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
-        quizActive = false;
+        if (recActive) {
+          recActive = false;
+          recActiveType = "";
+          recCache = null;
+          recStatusBar.classList.remove("open");
+          toggleRecBtn.classList.toggle("active", recPanel.classList.contains("open"));
+        }
         searchQuery = searchInput.value;
         currentPage = 1;
         renderCards();
@@ -1425,6 +1957,7 @@
       e.target.reset();
       manualModal.classList.remove("open");
       await loadMyCabinet();
+      analyzeCabinetProfile();
       await renderCards();
     });
 
@@ -1460,7 +1993,8 @@
         currentCategory = btn.dataset.category;
         renderSubFilters(currentCategory);
         currentPage = 1;
-        renderCards();
+        if (recActive && currentView === "explore") runRecommendations(recActiveType);
+        else renderCards();
       });
     });
 
